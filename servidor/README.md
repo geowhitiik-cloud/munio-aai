@@ -1,3 +1,3 @@
-﻿# servidor
+# servidor
 
-docker-compose.yml y configuración de Nginx (desde el Sprint 1).
+docker-compose.yml y configuración de Nginx de munio-srv (desde el Sprint 1).

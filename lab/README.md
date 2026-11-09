@@ -1,3 +1,3 @@
-﻿# lab
+# lab
 
-Scripts de VirtualBox y ficha de las VM del laboratorio (Alex).
+Scripts de VirtualBox (crear-redes.ps1, conectar-pc.ps1) y ficha de las VM, sus recursos y sus IP. Sin contraseñas. Responsable: Alex.

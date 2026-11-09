@@ -1,3 +1,3 @@
-﻿# opnsense
+# opnsense
 
-Copias de configuración exportadas de OPNsense (desde el Sprint 2).
+Copias de configuración de OPNsense exportadas (desde el Sprint 2). Sin contraseñas.

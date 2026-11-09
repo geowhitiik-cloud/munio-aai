@@ -1,3 +1,3 @@
-﻿# esquemas
+# esquemas
 
-Formato JSON de incidentes, esquema y ejemplos (Sprint 0).
+Formato JSON de los incidentes, su esquema y ejemplos. Aquí se apuntan las decisiones del formato.

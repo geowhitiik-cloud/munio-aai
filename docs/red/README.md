@@ -1,3 +1,3 @@
-﻿# red
+# docs/red
 
-Direcciones, matriz de reglas y diagramas de red (Germán).
+Plan de direccionamiento, matriz de reglas entre zonas y diagramas de red. Responsable: Germán.

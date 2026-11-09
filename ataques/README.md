@@ -1,3 +1,3 @@
-﻿# ataques
+# ataques
 
-Scripts de ataque repetibles para las pruebas (desde el Sprint 5).
+Scripts de ataque repetibles para las demostraciones (desde el Sprint 5).

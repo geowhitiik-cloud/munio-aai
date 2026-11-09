@@ -1,7 +1,7 @@
 # Secretos
 .env
 
-# Máquinas virtuales (nunca al repositorio)
+# Discos y archivos de máquinas virtuales
 *.vbox
 *.vbox-prev
 *.vdi
@@ -11,9 +11,4 @@
 
 # Python
 __pycache__/
-*.pyc
 .venv/
-
-# Sistema
-.DS_Store
-Thumbs.db
