@@ -1,14 +1,17 @@
-## Qué cambia
+## Qué hace este cambio
 
-<!-- Explica en una o dos líneas qué incluye este pull request y a qué tarea corresponde (por ejemplo T01). -->
+(Una o dos líneas. Indica el número de tarea del plan, por ejemplo T02.)
 
 ## Definición de hecho
 
 - [ ] Funciona en el laboratorio
 - [ ] Tiene su prueba
 - [ ] Está documentado
-- [ ] Sin contraseñas ni discos de máquinas virtuales
+- [ ] Sin contraseñas ni claves en los archivos
 
+## Notas para quien lo revise
+
+(Qué mirar con atención, qué has probado, qué queda pendiente.)
 ---
 
 Norma del equipo: no se hace merge hasta que otra persona lo haya aprobado en este pull request.
