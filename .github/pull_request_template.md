@@ -1,0 +1,14 @@
+## Qué hace este cambio
+
+(Una o dos líneas. Indica el número de tarea del plan, por ejemplo T02.)
+
+## Definición de hecho
+
+- [ ] Funciona en el laboratorio
+- [ ] Tiene su prueba
+- [ ] Está documentado
+- [ ] Sin contraseñas ni claves en los archivos
+
+## Notas para quien lo revise
+
+(Qué mirar con atención, qué has probado, qué queda pendiente.)
