@@ -12,6 +12,7 @@
 ## Notas para quien lo revise
 
 (Qué mirar con atención, qué has probado, qué queda pendiente.)
+
 ---
 
 Norma del equipo: no se hace merge hasta que otra persona lo haya aprobado en este pull request.
