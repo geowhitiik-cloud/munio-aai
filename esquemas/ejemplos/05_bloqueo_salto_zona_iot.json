@@ -1,0 +1,12 @@
+{
+    "id": 43,
+    "incidente_id": "c9a7f3d2-1e5b-4b08-9d64-7a2e6f1c8d93",
+    "ip_bloqueada": "10.10.30.105",
+    "zona_origen": "iot",
+    "tipo": "salto_zona",
+    "inicio": "2026-11-20T19:05:11+01:00",
+    "fin_previsto": "2026-11-20T20:05:11+01:00",
+    "fin_real": null,
+    "revertido_por": null,
+    "motivo_reversion": null
+}

@@ -1,15 +1,35 @@
 {
   "id": "c9a7f3d2-1e5b-4b08-9d64-7a2e6f1c8d93",
   "fecha": "2026-11-20T19:05:03+01:00",
+  "actualizado_en": "2026-11-20T19:05:11+01:00",
   "fuente": "opnsense",
   "tipo": "salto_zona",
   "severidad": "alta",
-  "origen": { "ip": "10.10.30.105", "mac": "08:00:27:cc:dd:02", "zona": "iot", "dispositivo": "alpine-iot" },
-  "destino": { "ip": "10.10.20.101", "puerto": 22, "protocolo": "tcp", "zona": "confianza" },
-  "deteccion": { "firma": "Regla de firewall: IoT a Confianza denegado", "sid": null, "eventos": 5,
-                 "primera_vez": "2026-11-20T19:05:03+01:00", "ultima_vez": "2026-11-20T19:05:11+01:00" },
-  "mitre": { "tactica": "TA0008", "tecnica": "T1021" },
-  "accion": { "tipo": "registrado", "fecha": null, "duracion_min": null },
+  "origen": {
+    "ip": "10.10.30.105",
+    "mac": "08:00:27:cc:dd:02",
+    "zona": "iot",
+    "dispositivo": "alpine-iot"
+  },
+  "destino": {
+    "ip": "10.10.20.101",
+    "puerto": 22,
+    "protocolo": "tcp",
+    "zona": "confianza"
+  },
+  "deteccion": {
+    "firma": "Regla de firewall: IoT a Confianza denegado",
+    "sid": null,
+    "eventos": 5,
+    "primera_vez": "2026-11-20T19:05:03+01:00",
+    "ultima_vez": "2026-11-20T19:05:11+01:00"
+  },
+  "mitre": {
+    "tactica": "TA0008",
+    "tecnica": "T1021"
+  },
+  "accion": "bloquear",
+  "bloqueo_id": 43,
   "explicacion": null,
   "estado": "abierto"
 }

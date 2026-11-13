@@ -1,0 +1,113 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "munio-aai/bloqueo.schema.json",
+    "title": "Bloqueo Munio AAI",
+    "description": "Registro de un bloqueo automatico o manual asociado a un incidente.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "id",
+        "incidente_id",
+        "ip_bloqueada",
+        "zona_origen",
+        "tipo",
+        "inicio",
+        "fin_previsto",
+        "fin_real",
+        "revertido_por",
+        "motivo_reversion"
+    ],
+    "$defs": {
+        "fecha": {
+            "type": "string",
+            "format": "date-time"
+        },
+        "ipv4": {
+            "type": "string",
+            "format": "ipv4"
+        }
+    },
+    "properties": {
+        "id": {
+            "type": "integer",
+            "minimum": 1
+        },
+        "incidente_id": {
+            "type": "string",
+            "format": "uuid"
+        },
+        "ip_bloqueada": {
+            "$ref": "#/$defs/ipv4"
+        },
+        "zona_origen": {
+            "enum": [
+                "gestion",
+                "confianza",
+                "iot",
+                "camaras",
+                "invitados",
+                "vpn"
+            ]
+        },
+        "tipo": {
+            "enum": [
+                "escaneo",
+                "fuerza_bruta",
+                "salto_zona",
+                "senuelo"
+            ]
+        },
+        "inicio": {
+            "$ref": "#/$defs/fecha"
+        },
+        "fin_previsto": {
+            "$ref": "#/$defs/fecha"
+        },
+        "fin_real": {
+            "oneOf": [
+                {
+                    "type": "null"
+                },
+                {
+                    "$ref": "#/$defs/fecha"
+                }
+            ]
+        },
+        "revertido_por": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "minLength": 1
+        },
+        "motivo_reversion": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "minLength": 1
+        }
+    },
+    "allOf": [
+        {
+            "if": {
+                "properties": {
+                    "revertido_por": {
+                        "type": "string",
+                        "not": {
+                            "const": "automatico"
+                        }
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "motivo_reversion": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            }
+        }
+    ]
+}
