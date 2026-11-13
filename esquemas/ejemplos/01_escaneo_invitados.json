@@ -1,0 +1,15 @@
+{
+  "id": "6f1c2a9e-0b7d-4c55-9a3e-2d8f1b7c4e10",
+  "fecha": "2026-11-20T18:41:12+01:00",
+  "fuente": "suricata",
+  "tipo": "escaneo",
+  "severidad": "media",
+  "origen": { "ip": "10.10.50.114", "mac": "08:00:27:3a:1f:c2", "zona": "invitados", "dispositivo": null },
+  "destino": { "ip": "10.10.20.101", "puerto": null, "protocolo": "tcp", "zona": "confianza" },
+  "deteccion": { "firma": "ET SCAN (firma de ejemplo)", "sid": 2000000, "eventos": 37,
+                 "primera_vez": "2026-11-20T18:41:12+01:00", "ultima_vez": "2026-11-20T18:42:05+01:00" },
+  "mitre": null,
+  "accion": { "tipo": "bloqueado", "fecha": "2026-11-20T18:42:09+01:00", "duracion_min": 60 },
+  "explicacion": null,
+  "estado": "abierto"
+}
