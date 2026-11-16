@@ -1,5 +1,7 @@
 # Secretos
 .env
+.env.*
+!.env.example
 
 # Discos y archivos de máquinas virtuales
 *.vbox

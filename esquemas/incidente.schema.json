@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "munio-aai/incidente.schema.json",
+  "title": "Incidente Munio AAI",
+  "description": "Un ataque agrupado (varias alertas = un incidente), desde la deteccion hasta el panel.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "fecha",
+    "actualizado_en",
+    "fuente",
+    "tipo",
+    "severidad",
+    "origen",
+    "destino",
+    "deteccion",
+    "mitre",
+    "accion",
+    "bloqueo_id",
+    "explicacion",
+    "estado"
+  ],
+  "$defs": {
+    "zona": {
+      "enum": [
+        "gestion",
+        "confianza",
+        "iot",
+        "camaras",
+        "invitados",
+        "wan",
+        "vpn"
+      ]
+    },
+    "fecha": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ipv4": {
+      "type": "string",
+      "format": "ipv4"
+    }
+  },
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "fecha": {
+      "$ref": "#/$defs/fecha",
+      "description": "Fecha de creacion del incidente."
+    },
+    "actualizado_en": {
+      "$ref": "#/$defs/fecha",
+      "description": "Fecha de la ultima actualizacion del incidente."
+    },
+    "fuente": {
+      "enum": [
+        "suricata",
+        "opnsense",
+        "opencanary",
+        "dns"
+      ]
+    },
+    "tipo": {
+      "enum": [
+        "escaneo",
+        "fuerza_bruta",
+        "salto_zona",
+        "dominio_malicioso",
+        "credenciales_defecto",
+        "senuelo"
+      ]
+    },
+    "severidad": {
+      "enum": [
+        "alta",
+        "media",
+        "baja"
+      ]
+    },
+    "origen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ip",
+        "mac",
+        "zona",
+        "dispositivo"
+      ],
+      "properties": {
+        "ip": {
+          "$ref": "#/$defs/ipv4"
+        },
+        "mac": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"
+        },
+        "zona": {
+          "$ref": "#/$defs/zona"
+        },
+        "dispositivo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "destino": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ip",
+        "puerto",
+        "protocolo",
+        "zona"
+      ],
+      "properties": {
+        "ip": {
+          "$ref": "#/$defs/ipv4"
+        },
+        "puerto": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "protocolo": {
+          "enum": [
+            "tcp",
+            "udp",
+            "icmp",
+            "icmpv6",
+            "otro"
+          ]
+        },
+        "zona": {
+          "$ref": "#/$defs/zona"
+        }
+      }
+    },
+    "deteccion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "firma",
+        "sid",
+        "eventos",
+        "primera_vez",
+        "ultima_vez"
+      ],
+      "properties": {
+        "firma": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "eventos": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "primera_vez": {
+          "$ref": "#/$defs/fecha"
+        },
+        "ultima_vez": {
+          "$ref": "#/$defs/fecha"
+        },
+        "dominio": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    },
+    "mitre": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tactica",
+            "tecnica"
+          ],
+          "properties": {
+            "tactica": {
+              "type": "string",
+              "pattern": "^TA[0-9]{4}$"
+            },
+            "tecnica": {
+              "type": "string",
+              "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"
+            }
+          }
+        }
+      ]
+    },
+    "accion": {
+      "enum": [
+        "bloquear",
+        "avisar"
+      ]
+    },
+    "bloqueo_id": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "explicacion": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "texto",
+            "generada_por"
+          ],
+          "properties": {
+            "texto": {
+              "type": "string",
+              "minLength": 1
+            },
+            "generada_por": {
+              "enum": [
+                "ia",
+                "plantilla"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "estado": {
+      "enum": [
+        "abierto",
+        "resuelto",
+        "falso_positivo"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "accion": {
+            "const": "bloquear"
+          }
+        },
+        "required": [
+          "accion"
+        ]
+      },
+      "then": {
+        "properties": {
+          "bloqueo_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "bloqueo_id": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

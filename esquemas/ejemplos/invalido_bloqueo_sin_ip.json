@@ -1,0 +1,11 @@
+{
+    "id": 44,
+    "incidente_id": "6f1c2a9e-0b7d-4c55-9a3e-2d8f1b7c4e10",
+    "zona_origen": "invitados",
+    "tipo": "escaneo",
+    "inicio": "2026-11-20T18:42:09+01:00",
+    "fin_previsto": "2026-11-20T19:42:09+01:00",
+    "fin_real": null,
+    "revertido_por": null,
+    "motivo_reversion": null
+}

@@ -1,0 +1,38 @@
+{
+  "id": "b2d4e8a1-3c9f-4a76-8e21-5f0a9c3d7b42",
+  "fecha": "2026-11-20T18:50:30+01:00",
+  "actualizado_en": "2026-11-20T18:52:10+01:00",
+  "fuente": "suricata",
+  "tipo": "fuerza_bruta",
+  "severidad": "alta",
+  "origen": {
+    "ip": "192.168.100.50",
+    "mac": "08:00:27:aa:bb:01",
+    "zona": "invitados",
+    "dispositivo": "kali"
+  },
+  "destino": {
+    "ip": "10.10.20.101",
+    "puerto": 22,
+    "protocolo": "tcp",
+    "zona": "confianza"
+  },
+  "deteccion": {
+    "firma": "ET SCAN SSH BruteForce (firma de ejemplo, SID pendiente de verificar)",
+    "sid": 2001219,
+    "eventos": 120,
+    "primera_vez": "2026-11-20T18:50:30+01:00",
+    "ultima_vez": "2026-11-20T18:52:10+01:00"
+  },
+  "mitre": {
+    "tactica": "TA0006",
+    "tecnica": "T1110"
+  },
+  "accion": "bloquear",
+  "bloqueo_id": 44,
+  "explicacion": {
+    "texto": "Se detectaron 120 intentos de acceso SSH desde una IP del laboratorio en menos de 2 minutos.",
+    "generada_por": "plantilla"
+  },
+  "estado": "abierto"
+}
