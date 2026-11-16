@@ -1,0 +1,84 @@
+# Plan de direccionamiento — Munio AAI
+
+**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 2 (16/11/2026)
+
+## 1. Tabla de zonas
+
+| Zona (nombre JSON) | VLAN | Red | Máscara | Puerta de enlace | DNS | Broadcast | DHCP dinámico | Tarjeta OPNsense |
+|---|---|---|---|---|---|---|---|---|
+| WAN («Internet») | — | 192.168.100.0/24 | 255.255.255.0 | Router NAT de VirtualBox | — | — | Lo da VirtualBox | `em0` |
+| Gestión (`gestion`) | 10 | 10.10.10.0/24 | 255.255.255.0 | 10.10.10.1 | 10.10.10.1 | 10.10.10.255 | .100 – .199 | `em1` |
+| Confianza (`confianza`) | 20 | 10.10.20.0/24 | 255.255.255.0 | 10.10.20.1 | 10.10.20.1 | 10.10.20.255 | .100 – .199 | `em2` |
+| IoT (`iot`) | 30 | 10.10.30.0/24 | 255.255.255.0 | 10.10.30.1 | 10.10.30.1 | 10.10.30.255 | .100 – .199 | `em3` |
+| Cámaras (`camaras`) | 40 | **10.10.40.0/27** | 255.255.255.224 | 10.10.40.1 | **Sin DNS** (solo NTP a 10.10.40.1) | 10.10.40.31 | .20 – .29 | `em4` |
+| Invitados (`invitados`) | 50 | 10.10.50.0/24 | 255.255.255.0 | 10.10.50.1 | 10.10.50.1 | 10.10.50.255 | .100 – .199 | `em5` |
+| VPN WireGuard | — | 10.10.99.0/24 | 255.255.255.0 | 10.10.99.1 | 10.10.99.1 | — (túnel) | Sin DHCP: IP fija por dispositivo desde .11 | `wg0` |
+
+El tercer octeto coincide con el número de VLAN. Los nombres de zona son los que usa el JSON de incidentes y no cambian.
+
+**Dominio interno:** `home.arpa`, reservado para redes domésticas (RFC 8375), así que nunca chocará con un dominio real de Internet. Ejemplos: `munio-srv.home.arpa`, `opnsense.home.arpa`.
+
+## 2. Por qué estas direcciones
+
+**Rango privado 10.0.0.0/8.** Usamos direcciones privadas (RFC 1918), que no salen a Internet: OPNsense hace NAT hacia la IP de la WAN. Elegimos el rango 10 y no el 192.168.x.x habitual para evitar conflictos con las redes desde las que la familia se conecte por VPN (un hotel, la casa de un amigo), que casi siempre usan 192.168.x.x. Además, todo el diseño cabe en 10.10.0.0/16. Históricamente es el rango privado de clase A, pero hoy se trabaja con CIDR, que es lo que nos permite usar la máscara que queramos.
+
+**Máscaras: criterio mixto.** Munio debe servir para cualquier tipo de familia. En gestión, confianza, IoT e invitados el número de dispositivos varía mucho de una casa a otra, así que usan /24 (253 dispositivos por zona): en una vivienda que no conocemos, una máscara ajustada podría quedarse corta, y cambiarla después obliga a reconfigurar todos los dispositivos. En cámaras el número está acotado (estimamos un máximo de 12 en una casa grande), así que se usa un /27: 30 direcciones útiles, 29 para cámaras. El motivo no es ahorrar direcciones, porque el rango privado no tiene escasez, sino la seguridad: en una red pequeña y casi llena de equipos conocidos, cualquier aparato que no sea una cámara destaca enseguida en las concesiones y en los registros. Se valoró ajustar todas las zonas con VLSM y se descartó por el motivo anterior.
+
+**WAN 192.168.100.0/24.** La WAN no forma parte de la casa: es la red que une OPNsense con su propia puerta de enlace hacia Internet. En una vivienda real la pondría la operadora; en el laboratorio es la red NAT `munio-wan` de VirtualBox, cuyo router hace de puerta de enlace de OPNsense. Hay dos puertas de enlace en cadena: los dispositivos salen por OPNsense (la .1 de su zona) y OPNsense sale por el router de la WAN. Que tenga un rango distinto ayuda a ver en los registros qué tráfico viene de fuera. Comprobado que no coincide con la red del instituto (192.168.0.0/22) ni con las redes de VMware del PC.
+
+## 3. Convención dentro de cada red
+
+**Zonas /24 (gestión, confianza, IoT e invitados):**
+
+| Rango | Uso |
+|---|---|
+| `.1` | OPNsense (puerta de enlace y DNS) |
+| `.2 – .89` | IP fijas y reservas por MAC (el equipo principal de cada zona en `.10`) |
+| `.90 – .99` | Equipos que solo existen para las pruebas del laboratorio. En una vivienda real este rango queda vacío |
+| `.100 – .199` | DHCP dinámico (100 direcciones, el doble del máximo previsto por zona) |
+| `.200 – .254` | Libre, margen para crecer |
+
+**Cámaras /27 (10.10.40.0 – 10.10.40.31):**
+
+| Rango | Uso |
+|---|---|
+| `.1` | OPNsense (puerta de enlace y NTP) |
+| `.2 – .19` | IP fijas por reserva de MAC (alpine-cam en `.10`, las cámaras nuevas en `.11`, `.12`…) |
+| `.20 – .29` | DHCP dinámico: solo para que una cámara nueva reciba IP la primera vez, se vea su MAC y se le haga la reserva |
+| `.30` | Libre |
+| `.31` | Broadcast |
+
+## 4. IP fijas
+
+Un equipo lleva IP fija cuando otros tienen que saber siempre dónde está o cuando una regla del firewall lo nombra. El equipo principal de cada zona acaba en `.10`, para que se reconozca solo con ver la IP.
+
+| Equipo | IP | Por qué es fija | MAC |
+|---|---|---|---|
+| OPNsense | `.1` de cada zona | Es la puerta de enlace y el DNS de todos | — |
+| Windows del laboratorio | 10.10.10.2 | Equipo de administración | — |
+| munio-srv | 10.10.10.10 | La familia entra al panel siempre en la misma dirección y hay reglas que la nombran | *pendiente* |
+| alpine-confianza | 10.10.20.90 | Solo en el laboratorio: las pruebas del firewall la usan como destino y así se repiten siempre con el mismo comando. En una casa real, los móviles reciben IP dinámica | *pendiente* |
+| alpine-iot (MQTT) | 10.10.30.10 | Los aparatos de la casa envían sus datos a esta IP | *pendiente* |
+| alpine-cam | 10.10.40.10 | La familia y la VPN la buscan para ver el vídeo y el panel tiene que saber dónde está | *pendiente* |
+
+**Sin IP fija:**
+- **Kali:** es el atacante, alguien de fuera que coge la IP que le toque en la zona donde se conecte. Así es más realista y la IP que recibe delata desde qué zona ataca (10.10.50.x = invitados).
+
+**VPN WireGuard:** en WireGuard no hay DHCP; cada dispositivo recibe su IP a mano al crearle su clave. Se asignan a partir de 10.10.99.11 (10.10.99.11, .12, .13…), una por dispositivo, dentro del rango de fijas. Así, en los registros se sabe qué dispositivo se ha conectado desde fuera. En el laboratorio, Kali hace de «familia fuera de casa» con la 10.10.99.90, siguiendo el rango `.90 – .99` de equipos de prueba.
+
+**Cámaras nuevas:** se conectan, reciben una IP dinámica, se mira su MAC en las concesiones de OPNsense y se crea una reserva en el rango fijo (10.10.40.11, .12…). Una cámara no debería quedarse nunca en el rango dinámico: si en cámaras hay una IP de `.20 – .29` que nadie ha añadido, es sospechosa.
+
+**Pendiente de Alex:** las MAC de las VM. Las Alpine clonadas deben tener MAC distintas.
+
+## 5. DNS
+
+El DHCP de cada zona reparte como DNS la `.1` de su zona, que es OPNsense. Si un dispositivo preguntara directamente a otro DNS (por ejemplo, 8.8.8.8), se saltaría el filtro; por eso OPNsense redirige a sí mismo cualquier consulta DNS que intente ir a otro sitio.
+
+**Falsos positivos:** si el filtro bloquea una web legítima, el administrador la añade a la lista de permitidos de OPNsense.
+
+**Cámaras sin DNS:** no lo necesitan, porque no tienen salida a Internet. Si una cámara intenta resolver un nombre, es señal de que está comprometida e intenta contactar con el exterior, y se genera una alerta. Sin DNS también pierde la vía de sacar información escondida en consultas DNS (*DNS tunneling*). Solo pueden pedir la hora a OPNsense (NTP), para que las grabaciones tengan la hora correcta.
+
+## 6. Pendiente
+
+- MAC de munio-srv, alpine-confianza, alpine-iot y alpine-cam (Alex).
+- Comprobar con `ipconfig` que las redes de casa de los portátiles del laboratorio no usan 10.10.x.x ni 192.168.100.x.
