@@ -1,6 +1,7 @@
 # Matriz de reglas entre zonas — Munio AAI
 
-**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 3 (16/11/2026, tras el feedback del tribunal y del profesorado)
+**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 4 (23/11/2026)
+
 Direcciones: ver `direccionamiento.md`.
 
 ## 1. Principio
@@ -49,13 +50,18 @@ Filas = origen, columnas = destino.
 | COM-01 | **DNS siempre a OPNsense** (P11) | En confianza, IoT, invitados y VPN: redirección (*Firewall → NAT → Port Forward*) de todo el tráfico TCP/UDP 53 que no vaya a OPNsense hacia Unbound (`127.0.0.1:53`). | Si un aparato usara otro DNS (por ejemplo, 8.8.8.8), se saltaría el filtro y no estaría protegido. Con la redirección, su consulta acaba igualmente en OPNsense sin que se dé cuenta. |
 | COM-02 | **Excepción: cámaras sin DNS** (P12) | En cámaras, el puerto 53 se **bloquea y registra** en vez de redirigirse. | Las cámaras no salen a Internet, así que no necesitan resolver nombres. Si una lo intenta, es sospechosa: la consulta no se responde y queda en el registro para que salte la alerta. |
 | WAN-01 | **Desde Internet solo WireGuard** (P09, P23) | En la WAN, una única regla de paso: UDP 51820 hacia la IP de la WAN. | Es lo único que la casa necesita recibir desde fuera. WireGuard no responde a quien no tiene una clave válida, así que en un escaneo ni siquiera aparece. |
-| COM-03 | **Denegar por defecto, con registro** (P13 – P22) | Última regla de cada interfaz: bloquear todo, con registro activado y nombre propio (`CON-99`, `IOT-99`, `CAM-99`, `INV-99`, `VPN-99`). | Todo lo que no está permitido se bloquea, y cada intento queda en el registro del firewall. Así Suricata y el motor de reglas lo ven, y el panel muestra desde qué zona y por qué regla se bloqueó. |
+| COM-03 | **Denegar por defecto, con registro** (P13–P22) | Última regla de cada interfaz: bloquear todo, con registro activado y nombre propio (`CON-99`, `IOT-99`, `CAM-99`, `INV-99`, `VPN-99`). | Todo lo que no está permitido se bloquea, y cada intento queda en el registro del firewall. Así Suricata y el motor de reglas lo ven, y el panel muestra desde qué zona y por qué regla se bloqueó. |
+| MUNIO-BLK-01 | **Bloqueo automático de IP** | Regla flotante aplicada a las interfaces internas y VPN. Excluye gestión. Utiliza el alias `MUNIO_BLOQUEADOS`. | Los bloqueos automáticos se aplican también a usuarios VPN. Las IP protegidas son las interfaces de OPNsense (`.1` en cada zona interna y VPN), `10.10.10.10` (munio-srv) y `10.10.10.2` (equipo administrador). La IP WAN de OPNsense queda pendiente de asignación. La VPN y Kali no están protegidas y pueden ser bloqueadas. |
 
-**Nota para el laboratorio:** la WAN de VirtualBox (192.168.100.0/24) es una red privada, y Kali ataca desde ahí. En el laboratorio hay que desmarcar **«Block private networks»** en la interfaz WAN; si no, OPNsense descarta los ataques antes de llegar a nuestras reglas y no se ven en el registro. En una vivienda real se deja marcada.
+**Excepción de cámaras registradas:** una cámara solo queda excluida del bloqueo automático cuando coinciden su dirección IP y su dirección MAC registradas. La excepción se aplica a cualquier tipo de alerta. Si coincide la IP pero no la MAC, el dispositivo se considera desconocido y puede recibir un bloqueo automático. El administrador conserva la posibilidad de bloquear manualmente una cámara registrada.
+
+**Gestión:** la zona de gestión queda excluida de la regla flotante de bloqueo automático. El motor descarta los eventos cuyo origen pertenece a gestión con el motivo `zona_gestion`.
+
+**Nota para el laboratorio:** la WAN de VirtualBox (`192.168.100.0/24`) es una red privada, y Kali ataca desde ahí. En el laboratorio hay que desmarcar **«Block private networks»** en la interfaz WAN; si no, OPNsense descarta los ataques antes de llegar a nuestras reglas y no se ven en el registro. En una vivienda real se deja marcada.
 
 ## 5. Pruebas
 
-Se ejecutan en el Sprint 1, cuando OPNsense esté configurado. Antes de cada bloque de pruebas, instantánea de las VM.
+Se ejecutan cuando OPNsense esté configurado. Antes de cada bloque de pruebas, instantánea de las VM.
 
 **Cómo leer el resultado de `nc`** (intenta conectarse a un puerto y se rinde a los 3 segundos):
 
@@ -67,7 +73,16 @@ Se ejecutan en el Sprint 1, cuando OPNsense esté configurado. Antes de cada blo
 
 Para una regla **denegada**, el resultado correcto es siempre `timed out` **y** una línea en el registro del firewall (*Firewall → Log Files → Live View*) con la regla de bloqueo de esa zona.
 
-**Máquinas de prueba:** alpine-confianza (10.10.20.90), alpine-iot (10.10.30.10), alpine-cam (10.10.40.10), munio-srv (10.10.10.10) y Kali, que cambia de red: en la WAN como atacante externo, en invitados como visita y con WireGuard (10.10.99.90) como «familia fuera de casa».
+**Máquinas de prueba:**
+
+| Ubicación de Kali | Dirección |
+|---|---|
+| WAN | `192.168.100.50` |
+| Invitados | `10.10.50.90` |
+| Confianza | `10.10.20.91` |
+| VPN WireGuard | `10.10.99.90` |
+
+Kali está administrada por Germán y no pertenece a la lista blanca. Se utiliza para probar ataques desde distintas zonas y comprobar que puede recibir bloqueos. Las demás máquinas de prueba son alpine-confianza (`10.10.20.90`), alpine-iot (`10.10.30.10`), alpine-cam (`10.10.40.10`) y munio-srv (`10.10.10.10`).
 
 ### Permitidas
 
@@ -79,10 +94,10 @@ Para una regla **denegada**, el resultado correcto es siempre `timed out` **y** 
 | P04 | CON-03 | alpine-confianza | `nc -zv -w3 10.10.40.10 554` | Conecta o `Connection refused`, nunca `timed out` |
 | P05 | CON-04 | alpine-confianza | `wget -q --spider https://example.com && echo OK` | `OK` |
 | P06 | IOT-01 | alpine-iot | `wget -q --spider https://example.com && echo OK` | `OK` |
-| P07 | INV-01 | Kali en invitados | `curl -sI --max-time 5 https://example.com` | Responde con cabeceras HTTP |
+| P07 | INV-01 | Kali en invitados (`10.10.50.90`) | `curl -sI --max-time 5 https://example.com` | Responde con cabeceras HTTP |
 | P08 | CAM-01 | alpine-cam | `ntpd -q -n -p 10.10.40.1` | Sincroniza la hora sin error |
-| P09 | VPN-01, WAN-01 | Kali en la WAN con WireGuard | `wg show` y `curl -k -sI --max-time 5 https://10.10.10.10` | `wg show` muestra *latest handshake*; el panel responde |
-| P10 | VPN-02 | Kali con WireGuard | `nc -zv -w3 10.10.40.10 554` | Conecta o `Connection refused`, nunca `timed out` |
+| P09 | VPN-01, WAN-01 | Kali en la WAN (`192.168.100.50`) con WireGuard | `wg show` y `curl -k -sI --max-time 5 https://10.10.10.10` | `wg show` muestra *latest handshake*; el panel responde |
+| P10 | VPN-02 | Kali con WireGuard (`10.10.99.90`) | `nc -zv -w3 10.10.40.10 554` | Conecta o `Connection refused`, nunca `timed out` |
 | P11 | COM-01 | alpine-confianza | `nslookup <dominio de la lista de bloqueo> 8.8.8.8` | La misma respuesta de bloqueo que da OPNsense (`0.0.0.0` o NXDOMAIN): la consulta a Google se ha redirigido a Unbound |
 
 ### Denegadas
@@ -94,24 +109,33 @@ Para una regla **denegada**, el resultado correcto es siempre `timed out` **y** 
 | P14 | Confianza → panel (sin CON-01) | alpine-confianza | `curl -k --max-time 5 https://10.10.10.10` | Falla por tiempo; registro `CON-99` |
 | P15 | IoT → confianza | alpine-iot | `nc -zv -w3 10.10.20.90 22` | `timed out`; registro `IOT-99` |
 | P16 | IoT → gestión | alpine-iot | `nc -zv -w3 10.10.10.10 443` | `timed out`; registro `IOT-99` |
-| P17 | **Cámaras → confianza** (pregunta de la Review) | alpine-cam | `nc -zv -w3 10.10.20.90 22` | `timed out`; registro `CAM-99`. El portátil nunca recibe nada |
+| P17 | Cámaras → confianza (pregunta de la Review) | alpine-cam | `nc -zv -w3 10.10.20.90 22` | `timed out`; registro `CAM-99`. El portátil nunca recibe nada |
 | P18 | Cámaras → gestión | alpine-cam | `nc -zv -w3 10.10.10.10 22` | `timed out`; registro `CAM-99` |
 | P19 | Cámaras → Internet | alpine-cam | `nc -zv -w3 1.1.1.1 443` | `timed out`; registro `CAM-99` |
-| P20 | Invitados → confianza | Kali en invitados | `nc -zv -w3 10.10.20.90 22` | `timed out`; registro `INV-99` |
-| P21 | Invitados → gestión | Kali en invitados | `nc -zv -w3 10.10.10.10 443` | `timed out`; registro `INV-99` |
-| P22 | VPN → confianza | Kali con WireGuard | `nc -zv -w3 10.10.20.90 22` | `timed out`; registro `VPN-99` |
-| P23 | Internet → casa (WAN-01) | Kali en la WAN, sin WireGuard | `nmap -Pn -p 22,80,443 <IP WAN de OPNsense>` | Los tres puertos `filtered`; nada responde |
+| P20 | Invitados → confianza | Kali en invitados (`10.10.50.90`) | `nc -zv -w3 10.10.20.90 22` | `timed out`; registro `INV-99` |
+| P21 | Invitados → gestión | Kali en invitados (`10.10.50.90`) | `nc -zv -w3 10.10.10.10 443` | `timed out`; registro `INV-99` |
+| P22 | VPN → confianza | Kali con WireGuard (`10.10.99.90`) | `nc -zv -w3 10.10.20.90 22` | `timed out`; registro `VPN-99` |
+| P23 | Internet → casa (WAN-01) | Kali en la WAN (`192.168.100.50`), sin WireGuard | `nmap -Pn -p 22,80,443 <IP WAN de OPNsense>` | Los tres puertos `filtered`; nada responde |
 
 ## 6. Quién usa cada zona
 
 - **Familia:** confianza (en casa) y VPN (fuera de casa). Usa Internet, la tele y el vídeo de las cámaras.
-- **Administrador:** gestión. Configura OPNsense y las cámaras y revisa las alertas en el panel. En el laboratorio somos nosotros (Windows en 10.10.10.2); en una casa real sería el técnico que instala Munio o el miembro de la familia que se encarga.
+- **Administrador:** gestión. Configura OPNsense y las cámaras y revisa las alertas en el panel. En el laboratorio somos nosotros (Windows en `10.10.10.2`); en una casa real sería el técnico que instala Munio o el miembro de la familia que se encarga.
+- **Kali:** máquina de pruebas administrada por Germán. Puede conectarse a distintas zonas para simular ataques y comprobar los bloqueos. No está protegida por la lista blanca.
 - **Alcance:** el proyecto cubre una vivienda. Un servicio gestionado, con un equipo técnico de Munio que vigile muchas casas a distancia, queda como vía futura: necesitaría acceso remoto a gestión, un panel central y un acuerdo de privacidad con cada familia.
 
 ## 7. Cambios tras el feedback
 
 - **Se quita CON-01 (confianza → panel, TCP 443).** El tribunal pide limitar el panel a gestión o a la VPN. Desde confianza ya no se llega a nada de gestión.
+- **23/11/2026:** se incorpora la regla flotante `MUNIO-BLK-01`, que incluye la VPN y excluye gestión.
+- **23/11/2026:** se concreta la lista de direcciones protegidas, la excepción de cámaras registradas mediante coincidencia de IP y MAC y las direcciones de Kali para las pruebas.
+- **23/11/2026:** se confirma que las cámaras registradas no reciben bloqueos automáticos, aunque el administrador puede bloquearlas manualmente.
 
 ## 8. Pendiente
 
-- Ejecutar las pruebas en el Sprint 1 y guardar capturas en `docs/red/evidencias/`.
+- Ejecutar las pruebas de conectividad en el laboratorio y guardar capturas en `docs/red/evidencias/`.
+- Validar en OPNsense 26.7 que la regla flotante `MUNIO-BLK-01` incluye correctamente la interfaz WireGuard.
+- Comprobar los permisos mínimos necesarios para que MUNIO actualice el alias `MUNIO_BLOQUEADOS`.
+- Probar el funcionamiento de `mdns-repeater` entre confianza e IoT. No abrir UDP 5353 en el firewall salvo que las pruebas demuestren que es necesario.
+- Verificar que el bloqueo de una IP VPN corta su tráfico y que la retirada de la clave pública WireGuard se realiza manualmente por el administrador.
+- Confirmar las pruebas de detección RTSP y los umbrales de bloqueo automático.
