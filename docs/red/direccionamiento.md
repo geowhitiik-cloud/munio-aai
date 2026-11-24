@@ -1,6 +1,6 @@
 # Plan de direccionamiento — Munio AAI
 
-**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 3 (23/11/2026)
+**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 3 (23/11/2026, con las MAC del laboratorio)
 
 ## 1. Tabla de zonas
 
@@ -48,38 +48,27 @@ El tercer octeto coincide con el número de VLAN. Los nombres de zona son los qu
 | `.30` | Libre |
 | `.31` | Broadcast |
 
-## 4. IP fijas y equipos de prueba
+## 4. IP fijas
 
 Un equipo lleva IP fija cuando otros tienen que saber siempre dónde está o cuando una regla del firewall lo nombra. El equipo principal de cada zona acaba en `.10`, para que se reconozca solo con ver la IP.
 
 | Equipo | IP | Por qué es fija | MAC |
 |---|---|---|---|
-| OPNsense | `.1` de cada zona interna y VPN | Es la puerta de enlace y el DNS de las zonas correspondientes | — |
-| OPNsense — WAN | **Pendiente de asignación por Alex** | Dirección fija de la interfaz WAN en la red `munio-wan` | — |
+| OPNsense | `.1` de cada zona | Es la puerta de enlace y el DNS de todos | — |
 | Windows del laboratorio | 10.10.10.2 | Equipo de administración | — |
-| munio-srv | 10.10.10.10 | La familia entra al panel siempre en la misma dirección y hay reglas que la nombran | *pendiente* |
-| alpine-confianza | 10.10.20.90 | Solo en el laboratorio: las pruebas del firewall la usan como destino y así se repiten siempre con el mismo comando. En una casa real, los móviles reciben IP dinámica | *pendiente* |
-| alpine-iot (MQTT) | 10.10.30.10 | Los aparatos de la casa envían sus datos a esta IP | *pendiente* |
-| alpine-cam | 10.10.40.10 | La familia y la VPN la buscan para ver el vídeo y el panel tiene que saber dónde está | *pendiente* |
+| munio-srv | 10.10.10.10 | El panel está siempre en la misma dirección y hay reglas que la nombran | `08:00:27:9b:f7:49` |
+| alpine-confianza | 10.10.20.90 | Solo en el laboratorio: las pruebas del firewall la usan como destino y así se repiten siempre con el mismo comando. En una casa real, los móviles reciben IP dinámica | `08:00:27:f4:4d:fb` |
+| alpine-iot (MQTT) | 10.10.30.10 | Los aparatos de la casa envían sus datos a esta IP | `08:00:27:05:e3:ce` |
+| alpine-cam | 10.10.40.10 | La familia y la VPN la buscan para ver el vídeo y el panel tiene que saber dónde está | `08:00:27:ff:f4:5f` |
 
-**Kali — equipo de pruebas:**
+**Sin IP fija:**
+- **Kali:** es el atacante, alguien de fuera que coge la IP que le toque en la zona donde se conecte. Así es más realista y la IP que recibe delata desde qué zona ataca (10.10.50.x = invitados).
 
-Kali es la máquina de pruebas de seguridad y está administrada por Germán. No es un equipo protegido ni forma parte de la lista blanca: sus direcciones pueden recibir bloqueos durante las pruebas.
+**VPN WireGuard:** en WireGuard no hay DHCP; cada dispositivo recibe su IP a mano al crearle su clave. Se asignan a partir de 10.10.99.11 (10.10.99.11, .12, .13…), una por dispositivo, dentro del rango de fijas. Así, en los registros se sabe qué dispositivo se ha conectado desde fuera. En el laboratorio, Kali hace de «familia fuera de casa» con la 10.10.99.90, siguiendo el rango `.90 – .99` de equipos de prueba.
 
-| Ubicación de Kali | Dirección asignada |
-|---|---|
-| WAN | `192.168.100.50` |
-| Invitados | `10.10.50.90` |
-| Confianza | `10.10.20.91` |
-| VPN WireGuard | `10.10.99.90` |
+**Cámaras nuevas:** se conectan, reciben una IP dinámica, se mira su MAC en las concesiones de OPNsense y se crea una reserva en el rango fijo (10.10.40.11, .12…). Una cámara no debería quedarse nunca en el rango dinámico: si en cámaras hay una IP de `.20 – .29` que nadie ha añadido, es sospechosa.
 
-Las direcciones corresponden a los distintos escenarios de laboratorio. Kali cambia de red según la prueba que se esté realizando.
-
-**VPN WireGuard:** en WireGuard no hay DHCP; cada dispositivo recibe su IP manualmente al crearle su clave. Los dispositivos de usuarios se asignan a partir de `10.10.99.11` (`10.10.99.11`, `.12`, `.13`…), una por dispositivo. Así, en los registros se sabe qué dispositivo se ha conectado desde fuera. Kali utiliza `10.10.99.90` exclusivamente como dirección de pruebas.
-
-**Cámaras nuevas:** se conectan, reciben una IP dinámica, se mira su MAC en las concesiones de OPNsense y se crea una reserva en el rango fijo (`10.10.40.11`, `.12`…). Una cámara no debería quedarse nunca en el rango dinámico: si en cámaras hay una IP de `.20 – .29` que nadie ha añadido, es sospechosa.
-
-**Pendiente de Alex:** las MAC de las VM. Las Alpine clonadas deben tener MAC distintas. También queda pendiente asignar la IP fija de la interfaz WAN de OPNsense.
+**alpine-trunk** (solo para la prueba 802.1Q, red `munio-trunk`, sin reserva): `08:00:27:4a:d9:3d`.
 
 ## 5. DNS
 
@@ -91,6 +80,4 @@ El DHCP de cada zona reparte como DNS la `.1` de su zona, que es OPNsense. Si un
 
 ## 6. Pendiente
 
-- MAC de munio-srv, alpine-confianza, alpine-iot y alpine-cam (Alex).
-- Asignar la IP fija de la interfaz WAN de OPNsense (Alex).
 - Comprobar con `ipconfig` que las redes de casa de los portátiles del laboratorio no usan 10.10.x.x ni 192.168.100.x.
