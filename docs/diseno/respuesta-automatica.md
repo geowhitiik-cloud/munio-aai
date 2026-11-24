@@ -1,8 +1,8 @@
-﻿# Diseño de la respuesta automática — MUNIO AAI
+# Diseño de la respuesta automática — MUNIO AAI
 
 **Responsables:** Germán (reglas y seguridad) · Alejandro (secuencia, ingesta e integración) · Alex (sistemas e infraestructura)
 **Fase:** Sprint 0 bis — Diseño
-**Actualización:** 23/11/2026
+**Actualización:** 24/11/2026
 **Estado:** decisiones de diseño aprobadas; validaciones técnicas pendientes según el apartado 11.
 
 ## 1. Objetivo
@@ -24,7 +24,7 @@ La respuesta debe ser:
 4. **Evaluación:** el motor agrupa los eventos, identifica el origen, la zona y el tipo de actividad, y comprueba los umbrales.
 5. **Exclusiones:** antes de solicitar un bloqueo, comprueba las IP protegidas, la zona de origen y el inventario de cámaras.
 6. **Decisión:** si se cumple una condición de bloqueo y no existe una excepción, se registra la decisión en PostgreSQL.
-7. **Aplicación:** el proceso encargado de sincronizar los bloqueos actualiza el alias `MUNIO_BLOQUEADOS` de OPNsense.
+7. **Aplicación:** el proceso encargado de sincronizar los bloqueos actualiza el alias `munio_bloqueados` de OPNsense.
 8. **Panel:** el incidente y el bloqueo aparecen en el panel, con su motivo y su estado.
 9. **Caducidad y reconciliación:** MUNIO comprueba periódicamente los bloqueos activos y mantiene el alias sincronizado con PostgreSQL.
 
@@ -36,24 +36,28 @@ Las detecciones aprobadas son las siguientes:
 
 | Actividad | Tratamiento |
 |---|---|
-| Fuerza bruta contra RTSP de las cámaras | Detección obligatoria y susceptible de bloqueo automático |
-| Fallos de inicio de sesión del panel desde la VPN | Detección adicional, si la integración resulta viable |
-| Intentos contra SSH | Informativos; no provocan bloqueos automáticos |
-| Saltos o intentos de acceso entre zonas | Se evalúan mediante los registros de las reglas de denegación y los umbrales que se validarán en el laboratorio |
+| Fuerza bruta contra RTSP de las cámaras | Se mantiene como detección obligatoria y susceptible de bloqueo automático; se aplicará el umbral de 5 fallos en 10 minutos cuando la fuente permita identificar fallos de autenticación fiables |
+| Fuerza bruta contra accesos web con contraseña (panel MUNIO, web de cámaras y web de OPNsense) | 5 fallos en 10 minutos; el caso prioritario y verificable es el panel MUNIO desde la VPN. Los accesos web de administración solo están disponibles desde gestión, que queda excluida |
+| Fuerza bruta contra SSH (OPNsense y `munio-srv`) | Se registran 5 fallos en 10 minutos como criterio de detección. Se mantiene principalmente como detección informativa/de respaldo porque SSH solo está disponible desde gestión, excluida de bloqueos |
+| Escaneo de puertos | 20 puertos distintos contra un mismo equipo en 60 segundos: bloqueo automático |\n| Saltos o intentos de acceso entre zonas | 5 intentos en 60 segundos; se excluyen broadcast (`.255`) y multicast (`224.0.0.0/4`) |
 | Actividad de cámaras registradas | Genera avisos, pero nunca un bloqueo automático |
-| Dispositivo desconocido en la zona de cámaras | Puede recibir un bloqueo automático si no coincide con el inventario autorizado |
+| Dispositivo desconocido en la zona de cámaras | En el rango dinámico `10.10.40.20`–`10.10.40.29`, cualquier tráfico de un dispositivo no registrado puede activar bloqueo automático desde el primer evento |
 
-### 3.1. Umbrales
+### 3.1. Umbrales acordados
 
-Los umbrales concretos, las ventanas temporales y el tratamiento de eventos duplicados se validarán durante S2–S3.
+Los valores iniciales de configuración acordados con Germán son:
 
-No se consideran definitivos los valores iniciales que aparecían en el borrador anterior. Se probarán, entre otros aspectos:
+| Detección | Umbral | Acción prevista |
+|---|---|---|
+| Escaneo de puertos | 20 puertos distintos contra el mismo equipo en 60 segundos | Bloqueo automático |
+| Fuerza bruta de contraseña (SSH y accesos web) | 5 fallos en 10 minutos | Bloqueo automático cuando el origen y el servicio sean elegibles; SSH y webs de administración desde gestión quedan fuera por la exclusión de esa zona |
+| Fuerza bruta RTSP | Se conserva como detección obligatoria; aplicar 5 fallos en 10 minutos si se pueden obtener fallos de autenticación fiables | Bloqueo automático |
+| Intentos entre zonas | 5 intentos en 60 segundos | Bloqueo automático, excluyendo broadcast y multicast |
+| Dispositivo desconocido en rango dinámico de cámaras | Cualquier tráfico, desde el primer evento, dentro de `10.10.40.20`–`10.10.40.29` | Bloqueo automático |
 
-- Número de conexiones distintas necesarias para activar una detección.
-- Ventana temporal de evaluación.
-- Orden de evaluación de las reglas y sus `flowbits`.
-- Tratamiento de respuestas HTTP 401 duplicadas.
-- Diferenciación entre conexiones nuevas y retransmisiones.
+Los umbrales y duraciones deben residir en un archivo de configuración, no codificados directamente en el motor. Para pruebas controladas se permitirá configurar una duración de bloqueo de 5 minutos.
+
+Se validarán durante S2–S3 el orden de evaluación de reglas y `flowbits`, el tratamiento de respuestas HTTP 401 duplicadas y la diferenciación entre conexiones nuevas y retransmisiones. Si no se puede identificar de forma fiable un fallo de autenticación RTSP, esa detección deberá resolverse con una fuente de eventos compatible antes de activar el bloqueo automático.
 
 ### 3.2. Recuento de intentos
 
@@ -61,7 +65,7 @@ No se consideran definitivos los valores iniciales que aparecían en el borrador
 - Las retransmisiones SYN no cuentan como intentos nuevos.
 - Para TCP y UDP se utiliza la combinación de origen, destino, protocolo y puertos (4-tupla).
 - Para ICMP se identifica el destino.
-- Los eventos de mDNS por UDP 5353 quedan excluidos del recuento de intentos.
+- Los eventos de mDNS por UDP 5353 quedan excluidos del recuento de intentos.\n- Para escaneo se cuentan puertos de destino distintos contra una misma máquina dentro de la ventana de 60 segundos.\n- Para intentos entre zonas se excluyen direcciones broadcast (`.255`) y multicast (`224.0.0.0/4`).
 - Las alertas producidas mientras una IP mantiene un bloqueo activo no cuentan para reincidencia.
 
 ## 4. Lista blanca y excepciones
@@ -120,9 +124,7 @@ Se utilizará el alias:
 
 `MUNIO_BLOQUEADOS`
 
-El tipo preferido es `External (advanced)`, para permitir una gestión externa controlada.
-
-Si no es posible restringir suficientemente los permisos de la API con ese tipo, se valorará utilizar `Host(s)` como alternativa.
+El tipo acordado es `Host(s)`. La integración debe gestionar las direcciones del alias mediante la API con los permisos mínimos necesarios.
 
 ### 5.2. Regla flotante
 
@@ -136,7 +138,7 @@ Características previstas:
 - `Quick`: activado.
 - Registro: activado.
 - Origen: alias `MUNIO_BLOQUEADOS`.
-- Interfaces: las necesarias para cubrir las zonas internas y WireGuard.
+- Interfaces: todas las interfaces necesarias para cubrir las zonas, incluida la VPN/WireGuard, excepto la interfaz de gestión.
 - La zona de gestión queda excluida.
 - No se utilizará `Reject`.
 
@@ -186,8 +188,9 @@ La IA no tiene acceso a la API ni a las credenciales. Solo puede leer incidentes
 
 Los bloqueos automáticos siguen este criterio:
 
-- Los dos primeros episodios de bloqueo automático tienen una duración de una hora.
+- El primer y segundo episodio de bloqueo automático tienen una duración de una hora.
 - El tercer episodio de bloqueo automático recibe una duración de 24 horas.
+- Las duraciones y umbrales se definen en el archivo de configuración; para pruebas se puede establecer una duración de 5 minutos.
 - La reincidencia se calcula a partir de nuevos episodios después de que haya finalizado el bloqueo automático anterior.
 - Las alertas que se produzcan durante un bloqueo activo no cuentan como nuevos episodios.
 - Los bloqueos manuales no cuentan para la reincidencia.
@@ -251,11 +254,11 @@ Las decisiones de diseño están aprobadas, pero las siguientes cuestiones neces
 | S2–S3 | Tratamiento de respuestas HTTP 401 duplicadas |
 | S3 | Necesidad de limpiar los estados de `pf` después de aplicar un bloqueo |
 
-Los valores definitivos de los umbrales se documentarán después de las pruebas.
+Los umbrales acordados se implementarán como parámetros configurables y se ajustarán si las pruebas de S2–S3 detectan falsos positivos o limitaciones de las fuentes de eventos.
 
 ## 12. Decisiones aprobadas y alcance
 
-Este documento recoge las decisiones consolidadas el 23/11/2026 por Alejandro y confirmadas por Germán.
+Este documento recoge las decisiones consolidadas el 23/11/2026 y los ajustes confirmados por Germán el 24/11/2026.
 
 La implementación técnica se realizará de forma progresiva durante los sprints correspondientes. La aprobación del diseño no significa que las operaciones de OPNsense, Suricata o WireGuard estén ya implementadas o validadas.
 
