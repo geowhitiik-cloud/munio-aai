@@ -1,12 +1,12 @@
 {
-    "id": 44,
-    "incidente_id": "b2d4e8a1-3c9f-4a76-8e21-5f0a9c3d7b42",
-    "ip_bloqueada": "192.168.100.50",
-    "zona_origen": "invitados",
-    "tipo": "fuerza_bruta",
-    "inicio": "2026-11-20T18:52:10+01:00",
-    "fin_previsto": "2026-11-20T19:52:10+01:00",
-    "fin_real": null,
-    "revertido_por": null,
-    "motivo_reversion": null
+  "id": 44,
+  "incidente_id": "b2d4e8a1-3c9f-4a76-8e21-5f0a9c3d7b42",
+  "ip_bloqueada": "10.10.99.90",
+  "zona_origen": "vpn",
+  "tipo": "fuerza_bruta",
+  "inicio": "2026-11-20T18:52:10+01:00",
+  "fin_previsto": "2026-11-20T19:52:10+01:00",
+  "fin_real": null,
+  "revertido_por": null,
+  "motivo_reversion": null
 }
