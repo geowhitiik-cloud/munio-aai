@@ -200,13 +200,13 @@ El Sprint 2 oficial, «Diseño del laboratorio», comprende del 16/11/2026 al 04
 2. Cerrar la definición de las máquinas virtuales OPNsense, Debian, Kali y Alpine.
 3. Ejecutar los scripts de creación y conexión de redes virtuales y comprobar su funcionamiento real.
 4. Verificar y documentar la conectividad entre las máquinas virtuales y que la configuración corresponde al direccionamiento y las reglas acordadas.
-5. Preparar una nueva PR con las correcciones adicionales de fuente `munio`, documentación e informe, y solicitar revisión antes de fusionarla.
+5. Revisar la nueva PR #9 con las correcciones de fuente `munio`, documentación e informe, resolver las observaciones y fusionarla cuando esté aprobada.
 
 La comprobación de sintaxis de los scripts ya está hecha; lo pendiente es su ejecución y validación efectiva en el laboratorio.
 
 ### 7.4. Confirmaciones externas pendientes
 
-- **Germán:** revisar la nueva PR de correcciones cuando esté abierta y comunicar cualquier observación. La fuente de los fallos de autenticación del panel ya queda definida como los registros de la aplicación MUNIO, no Suricata.
+- **Germán:** revisar la PR #9 de correcciones y comunicar cualquier observación. La fuente de los fallos de autenticación del panel ya queda definida como los registros de la aplicación MUNIO, no Suricata.
 - **Alex:** confirmar si la IP WAN fija de OPNsense será 192.168.100.3.
 
 ## 8. ¿Necesito algo de Germán?
