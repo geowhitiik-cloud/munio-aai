@@ -1,6 +1,6 @@
 # Matriz de reglas entre zonas — Munio AAI
 
-**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 4 (23/11/2026)
+**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 4.1 (25/11/2026: nombre del alias unificado)
 
 Direcciones: ver `direccionamiento.md`.
 
@@ -51,7 +51,7 @@ Filas = origen, columnas = destino.
 | COM-02 | **Excepción: cámaras sin DNS** (P12) | En cámaras, el puerto 53 se **bloquea y registra** en vez de redirigirse. | Las cámaras no salen a Internet, así que no necesitan resolver nombres. Si una lo intenta, es sospechosa: la consulta no se responde y queda en el registro para que salte la alerta. |
 | WAN-01 | **Desde Internet solo WireGuard** (P09, P23) | En la WAN, una única regla de paso: UDP 51820 hacia la IP de la WAN. | Es lo único que la casa necesita recibir desde fuera. WireGuard no responde a quien no tiene una clave válida, así que en un escaneo ni siquiera aparece. |
 | COM-03 | **Denegar por defecto, con registro** (P13–P22) | Última regla de cada interfaz: bloquear todo, con registro activado y nombre propio (`CON-99`, `IOT-99`, `CAM-99`, `INV-99`, `VPN-99`). | Todo lo que no está permitido se bloquea, y cada intento queda en el registro del firewall. Así Suricata y el motor de reglas lo ven, y el panel muestra desde qué zona y por qué regla se bloqueó. |
-| MUNIO-BLK-01 | **Bloqueo automático de IP** | Regla flotante aplicada a las interfaces internas y VPN. Excluye gestión. Utiliza el alias `MUNIO_BLOQUEADOS`. | Los bloqueos automáticos se aplican también a usuarios VPN. Las IP protegidas son las interfaces de OPNsense (`.1` en cada zona interna y VPN), `10.10.10.10` (munio-srv) y `10.10.10.2` (equipo administrador). La IP WAN de OPNsense queda pendiente de asignación. La VPN y Kali no están protegidas y pueden ser bloqueadas. |
+| MUNIO-BLK-01 | **Bloqueo automático de IP** | Regla flotante aplicada a las interfaces internas y VPN. Excluye gestión. Utiliza el alias `munio_bloqueados`. | Los bloqueos automáticos se aplican también a usuarios VPN. Las IP protegidas son las interfaces de OPNsense (`.1` en cada zona interna y VPN), `10.10.10.10` (munio-srv) y `10.10.10.2` (equipo administrador). La IP WAN de OPNsense queda pendiente de asignación. La VPN y Kali no están protegidas y pueden ser bloqueadas. |
 
 **Excepción de cámaras registradas:** una cámara solo queda excluida del bloqueo automático cuando coinciden su dirección IP y su dirección MAC registradas. La excepción se aplica a cualquier tipo de alerta. Si coincide la IP pero no la MAC, el dispositivo se considera desconocido y puede recibir un bloqueo automático. El administrador conserva la posibilidad de bloquear manualmente una cámara registrada.
 
@@ -135,7 +135,7 @@ Kali está administrada por Germán y no pertenece a la lista blanca. Se utiliza
 
 - Ejecutar las pruebas de conectividad en el laboratorio y guardar capturas en `docs/red/evidencias/`.
 - Validar en OPNsense 26.7 que la regla flotante `MUNIO-BLK-01` incluye correctamente la interfaz WireGuard.
-- Comprobar los permisos mínimos necesarios para que MUNIO actualice el alias `MUNIO_BLOQUEADOS`.
+- Comprobar los permisos mínimos necesarios para que MUNIO actualice el alias `munio_bloqueados`.
 - Probar el funcionamiento de `mdns-repeater` entre confianza e IoT. No abrir UDP 5353 en el firewall salvo que las pruebas demuestren que es necesario.
 - Verificar que el bloqueo de una IP VPN corta su tráfico y que la retirada de la clave pública WireGuard se realiza manualmente por el administrador.
 - Confirmar las pruebas de detección RTSP y los umbrales de bloqueo automático.
