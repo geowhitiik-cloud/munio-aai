@@ -100,9 +100,9 @@ He trabajado con ramas individuales y solicitudes de integración para versionar
 - **PR #5 — Sprint 0 bis:** incorporó el panel, el modelo de datos, la API, el diagrama de secuencia y la documentación de secretos. Está fusionada en main.
 - **PR #6 — Laboratorio:** incorporó el plan de direccionamiento y los scripts lab/crear-redes.ps1 y lab/conectar-vms.ps1. Está fusionada en main. Los scripts superaron la comprobación de sintaxis de PowerShell; queda documentar su ejecución y validación efectiva en el laboratorio.
 - **PR #7 — Respuesta automática:** incorporó los criterios actualizados de detección y bloqueo. Está fusionada en main.
-- **PR #8 — Correcciones y evidencias:** está abierta, en la rama arreglos-s0bis, pendiente de revisión de Germán. Incluye correcciones de documentación, ejemplos JSON y la prueba 802.1Q con sus tres capturas.
+- **PR #8 — Correcciones y evidencias:** fusionada en `main` el 25/11/2026. Incluyó correcciones de documentación, ejemplos JSON y la prueba 802.1Q con sus tres capturas.
 
-No se debe considerar integrada en main la documentación ni las capturas que están únicamente en la PR #8 hasta que esta sea revisada y fusionada.
+La PR #8 ya está integrada en `main`; sus documentos y evidencias forman parte de la rama principal.
 
 ## 4. Diseño y decisiones de respuesta automática
 
@@ -155,7 +155,7 @@ La PR #6 integró en main:
 
 Los dos scripts superaron la comprobación de sintaxis de PowerShell. La ejecución real y la comprobación de conectividad de las máquinas virtuales deben quedar verificadas y documentadas, no darse por completadas solo por superar la comprobación de sintaxis.
 
-La propuesta de IP WAN fija de OPNsense 192.168.100.3 sigue pendiente de confirmación de Alex.
+La propuesta de IP WAN fija de OPNsense `192.168.100.3` sigue pendiente de confirmación y configuración por parte de Alex.
 
 ## 6. Prueba 802.1Q del 25/11/2026
 
@@ -175,7 +175,7 @@ Archivos incorporados a la PR #8:
 - docs/red/evidencias/8021q-02-captura-vlan50.png
 - docs/red/evidencias/8021q-03-registro-firewall.png
 
-**Estado:** subidos a la rama arreglos-s0bis, commit 8e641ef, y visibles en la PR #8. Todavía no están en main, porque la PR sigue pendiente de revisión y aprobación.
+**Estado:** integrados en `main` mediante la PR #8, fusionada el 25/11/2026. El commit de fusión es `aae71979392fe5cb3346fcca641a2fdc82557fad`.
 
 ## 7. Estado actual: completado, pendiente y fechas
 
@@ -187,11 +187,12 @@ El Sprint 2 oficial, «Diseño del laboratorio», comprende del 16/11/2026 al 04
 - Integración del plan de direccionamiento y los scripts de preparación de redes virtuales (PR #6).
 - Actualización de criterios de detección y respuesta automática (PR #7).
 
-### 7.2. Subido a GitHub, pendiente de revisión
+### 7.2. Integrado en main y correcciones adicionales
 
-- PR #8 abierta en arreglos-s0bis.
+- PR #8 fusionada en `main` el 25/11/2026.
 - Correcciones de direccionamiento, matriz de reglas, respuesta automática, documentación de OPNsense y ejemplos JSON.
 - Memoria y tres capturas de la prueba 802.1Q aportadas por Germán.
+- Nueva corrección pendiente de PR: añadir `munio` como fuente válida, actualizar el ejemplo 02 y explicitar el origen de los fallos de login del panel.
 
 ### 7.3. Pendiente de completar antes del 04/12/2026
 
@@ -199,13 +200,13 @@ El Sprint 2 oficial, «Diseño del laboratorio», comprende del 16/11/2026 al 04
 2. Cerrar la definición de las máquinas virtuales OPNsense, Debian, Kali y Alpine.
 3. Ejecutar los scripts de creación y conexión de redes virtuales y comprobar su funcionamiento real.
 4. Verificar y documentar la conectividad entre las máquinas virtuales y que la configuración corresponde al direccionamiento y las reglas acordadas.
-5. Completar la revisión de la PR #8 y resolver las observaciones que puedan surgir antes de fusionarla.
+5. Preparar una nueva PR con las correcciones adicionales de fuente `munio`, documentación e informe, y solicitar revisión antes de fusionarla.
 
 La comprobación de sintaxis de los scripts ya está hecha; lo pendiente es su ejecución y validación efectiva en el laboratorio.
 
 ### 7.4. Confirmaciones externas pendientes
 
-- **Germán:** revisar y aprobar la PR #8. Además, confirmar si los fallos de autenticación del panel HTTPS se obtendrán de Suricata o de los registros de la propia aplicación. La PR mantiene este punto abierto porque afecta al valor fuente del ejemplo JSON y a la integración de la detección.
+- **Germán:** revisar la nueva PR de correcciones cuando esté abierta y comunicar cualquier observación. La fuente de los fallos de autenticación del panel ya queda definida como los registros de la aplicación MUNIO, no Suricata.
 - **Alex:** confirmar si la IP WAN fija de OPNsense será 192.168.100.3.
 
 ## 8. ¿Necesito algo de Germán?
@@ -214,8 +215,7 @@ La parte de pruebas de VLAN 802.1Q que Germán ha comunicado como terminada ya e
 
 Por mi parte, necesito de Germán únicamente:
 
-1. La revisión de la PR #8 y sus observaciones o aprobación.
-2. La confirmación técnica sobre la fuente de los fallos de autenticación HTTPS del panel (Suricata o logs de la aplicación).
+1. La revisión de la nueva PR de correcciones y sus observaciones o aprobación. La fuente de los fallos HTTPS del panel ya está documentada como los registros de la aplicación MUNIO.
 
 No necesito que repita la prueba 802.1Q salvo que durante la revisión aparezca alguna discrepancia.
 
@@ -223,9 +223,9 @@ No necesito que repita la prueba 802.1Q salvo que durante la revisión aparezca 
 
 El diseño funcional y documental principal está integrado en main. También están integradas las actualizaciones de laboratorio y de respuesta automática de las PR #6 y #7.
 
-La PR #8 reúne las correcciones documentales y la evidencia de la prueba 802.1Q, pero sigue pendiente de revisión; por tanto, esos cambios aún no forman parte de main.
+La PR #8 reunió las correcciones documentales y la evidencia de la prueba 802.1Q, y ya está fusionada en `main`.
 
-El trabajo que queda para cerrar el Sprint 2 se concentra en terminar de definir los recursos y las máquinas virtuales, ejecutar y validar los scripts en el laboratorio, documentar las comprobaciones y cerrar la revisión de la PR #8.
+El trabajo que queda para cerrar el Sprint 2 se concentra en terminar de definir los recursos y las máquinas virtuales, ejecutar y validar los scripts en el laboratorio, documentar las comprobaciones y cerrar la nueva PR de correcciones.
 
 **Fecha de actualización:** 25/11/2026.  
 **Fecha límite oficial del Sprint 2:** 04/12/2026.
