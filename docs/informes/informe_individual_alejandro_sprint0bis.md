@@ -2,14 +2,15 @@
 
 **Alumno:** Alejandro Benito  
 **Proyecto:** MUNIO AAI  
-**Periodo:** Sprint 0 bis (16/11/2026–23/11/2026, estado a fecha de 23/11/2026)  
+**Periodo original:** Sprint 0 bis (16/11/2026–23/11/2026)  
+**Seguimiento actualizado:** 25/11/2026  
 **Correspondencia oficial:** Sprint 2 — Diseño del laboratorio (16/11/2026–04/12/2026)
 
 ---
 
 ## 1. Objetivo y responsabilidad individual
 
-Durante este sprint he trabajado principalmente en el diseño de los servicios web, el panel de administración y la integración de los componentes de MUNIO AAI.
+Durante este periodo he trabajado principalmente en el diseño de los servicios web, el panel de administración, la documentación funcional y la coordinación de la integración de los componentes de MUNIO AAI.
 
 Mis responsabilidades individuales comprenden:
 
@@ -18,18 +19,19 @@ Mis responsabilidades individuales comprenden:
 - Definición de la API del sistema.
 - Diseño del flujo de respuesta ante incidentes.
 - Documentación de seguridad y gestión de secretos.
-- Integración entre la detección de incidentes, PostgreSQL, los bloqueos y el panel.
-- Definición del formato de los incidentes y de los mecanismos de auditoría.
+- Integración entre detección de incidentes, PostgreSQL, bloqueos y panel.
+- Definición del formato de incidentes y de los mecanismos de auditoría.
+- Revisión de la documentación de red, direccionamiento y reglas para mantenerla coherente con las decisiones del equipo.
 
 El trabajo se ha realizado coordinadamente con Germán Grifo y Alex Guerra, responsables de otras partes de la infraestructura.
 
-## 2. Documentación y entregables completados
+## 2. Documentación y entregables de diseño completados
 
-Los siguientes documentos y diagramas se han creado, versionado y fusionado en la rama principal (`main`) del repositorio.
+Los siguientes documentos y diagramas se crearon, versionaron y fusionaron en la rama principal (main) mediante la PR #5:
 
 ### 2.1. Diseño funcional del panel
 
-**Archivo:** `docs/diseno/panel.md`
+**Archivo:** docs/diseno/panel.md
 
 Se ha definido el diseño funcional del panel de MUNIO AAI, incluyendo:
 
@@ -41,211 +43,189 @@ Se ha definido el diseño funcional del panel de MUNIO AAI, incluyendo:
 - Consulta de auditoría.
 - Separación de permisos entre los perfiles de administrador y consulta.
 
-**Estado:** completado y fusionado en `main`.
+**Estado:** completado y fusionado en main.
 
 ### 2.2. Modelo entidad-relación de la base de datos
 
 **Archivos:**
-- `docs/diseno/ERD-MUNIO-AAI.drawio`
-- `docs/diseno/ERD-MUNIO-AAI.png`
+- docs/diseno/ERD-MUNIO-AAI.drawio
+- docs/diseno/ERD-MUNIO-AAI.png
 
 Se ha diseñado el modelo entidad-relación con siete tablas:
 
-1. `usuarios`
-2. `estado_servicios`
-3. `incidentes`
-4. `bloqueos`
-5. `lista_blanca`
-6. `copias`
-7. `auditoria`
+1. usuarios
+2. estado_servicios
+3. incidentes
+4. bloqueos
+5. lista_blanca
+6. copias
+7. auditoria
 
-El modelo contempla la relación entre usuarios, incidentes, bloqueos, lista blanca, copias y acciones registradas en auditoría.
-
-**Estado:** completado y fusionado en `main`.
+**Estado:** completado y fusionado en main.
 
 ### 2.3. Diseño de la API
 
-**Archivo:** `docs/diseno/api.md`
+**Archivo:** docs/diseno/api.md
 
-Se ha documentado la API del sistema, definiendo las operaciones previstas para:
+Se ha documentado la API del sistema, definiendo las operaciones previstas para inicio y cierre de sesión, consulta del estado de los servicios, incidentes, bloqueos, desbloqueos manuales, modo solo alertas, copias de seguridad y auditoría.
 
-- Inicio y cierre de sesión.
-- Consulta del estado de los servicios.
-- Consulta de incidentes.
-- Consulta de bloqueos.
-- Desbloqueos manuales con motivo obligatorio.
-- Activación del modo solo alertas.
-- Gestión de copias de seguridad.
-- Consulta de auditoría.
-
-También se han definido criterios de seguridad:
-
-- Perfiles de administrador y consulta.
-- Hash de contraseñas mediante Argon2.
-- Sesiones de 30 minutos.
-- Protección mediante TLS a través de Nginx.
-- Acceso restringido a las redes de administración y VPN.
+También se han definido criterios de seguridad: perfiles de administrador y consulta, hash de contraseñas mediante Argon2, sesiones de 30 minutos, TLS a través de Nginx y acceso restringido a las redes de administración y VPN.
 
 Se ha establecido que la ingesta de eventos se realizará internamente mediante syslog, sin exponer un endpoint público para esta función.
 
-**Estado:** completado y fusionado en `main`.
+**Estado:** completado y fusionado en main.
 
 ### 2.4. Diagrama de secuencia de respuesta
 
 **Archivos:**
-- `docs/diseno/secuencia-respuesta.drawio`
-- `docs/diseno/secuencia-respuesta.png`
+- docs/diseno/secuencia-respuesta.drawio
+- docs/diseno/secuencia-respuesta.png
 
-Se ha elaborado el diagrama que representa el flujo de respuesta ante un incidente, desde la detección y recepción del evento hasta su tratamiento y la posible aplicación de un bloqueo.
+Representa el flujo de respuesta ante un incidente, desde la detección y recepción del evento hasta su tratamiento y la posible aplicación de un bloqueo.
 
-**Estado:** completado y fusionado en `main`.
+**Estado:** completado y fusionado en main.
 
 ### 2.5. Seguridad y gestión de secretos
 
-**Archivo:** `docs/diseno/secretos.md`
+**Archivo:** docs/diseno/secretos.md
 
-Se ha documentado el tratamiento de secretos y credenciales del sistema, incluyendo criterios de protección de accesos, configuración sensible y claves.
+Documenta el tratamiento de secretos y credenciales del sistema, incluyendo la protección de accesos, configuración sensible y claves.
 
-**Estado:** completado y fusionado en `main`.
+**Estado:** completado y fusionado en main.
 
 ## 3. Trabajo de Git y GitHub
 
-He trabajado en la rama individual `sprint0bis-alejandro`.
+He trabajado con ramas individuales y solicitudes de integración para versionar y revisar los cambios.
 
-He realizado las siguientes tareas:
+- **PR #5 — Sprint 0 bis:** incorporó el panel, el modelo de datos, la API, el diagrama de secuencia y la documentación de secretos. Está fusionada en main.
+- **PR #6 — Laboratorio:** incorporó el plan de direccionamiento y los scripts lab/crear-redes.ps1 y lab/conectar-vms.ps1. Está fusionada en main. Los scripts superaron la comprobación de sintaxis de PowerShell; queda documentar su ejecución y validación efectiva en el laboratorio.
+- **PR #7 — Respuesta automática:** incorporó los criterios actualizados de detección y bloqueo. Está fusionada en main.
+- **PR #8 — Correcciones y evidencias:** está abierta, en la rama arreglos-s0bis, pendiente de revisión de Germán. Incluye correcciones de documentación, ejemplos JSON y la prueba 802.1Q con sus tres capturas.
 
-- Creación y mantenimiento de los documentos de diseño.
-- Versionado de los archivos mediante Git.
-- Preparación de los cambios para su revisión.
-- Creación de la solicitud de integración (Pull Request) del trabajo documental.
-- Fusión de los cambios en `main`.
-- Actualización de la copia local mediante `git pull origin main`.
-- Comprobación de que la actualización se realizó correctamente, sin conflictos.
+No se debe considerar integrada en main la documentación ni las capturas que están únicamente en la PR #8 hasta que esta sea revisada y fusionada.
 
-Los entregables quedaron integrados en el repositorio principal.
+## 4. Diseño y decisiones de respuesta automática
 
-## 4. Diseño y aprobación de la respuesta automática
+He participado en la revisión de las propuestas técnicas de respuesta automática y en la aprobación de los criterios junto con Germán.
 
-El 23/11/2026 he participado en la revisión de las propuestas técnicas de respuesta automática preparadas con Germán.
+### 4.1. Lista blanca y zonas protegidas
 
-He revisado y aprobado los siguientes criterios, que Germán también ha confirmado:
+Se acordó proteger las direcciones de OPNsense en las interfaces correspondientes, el servidor MUNIO (10.10.10.10) y el equipo administrador (10.10.10.2).
 
-### 4.1. Lista blanca y protección de dispositivos
+La VPN y los equipos de pruebas no quedan protegidos frente a bloqueos automáticos. La red de gestión queda excluida de la regla flotante.
 
-Se ha acordado proteger:
+### 4.2. Cámaras registradas
 
-- Las direcciones de OPNsense en las interfaces de las redes del laboratorio.
-- El servidor MUNIO (`10.10.10.10`).
-- El equipo administrador (`10.10.10.2`).
+La excepción de las cámaras registradas exige coincidencia de IP y MAC con el inventario. La excepción acordada es limitada: evita el bloqueo automático por cambio de zona; no debe interpretarse como una exención general frente a cualquier alerta o bloqueo. Si coincide la IP pero no la MAC, el dispositivo se trata como desconocido.
 
-La VPN y los equipos de pruebas no quedan protegidos frente a bloqueos automáticos.
-
-La gestión queda fuera de la regla flotante y el motor descarta las direcciones correspondientes con el motivo `zona_gestion`.
-
-### 4.2. Excepción de cámaras registradas
-
-Se ha definido que una cámara registrada debe coincidir tanto en IP como en MAC con el inventario.
-
-Las cámaras registradas no recibirán bloqueos automáticos, independientemente del tipo de alerta que generen. El administrador podrá bloquearlas manualmente.
-
-Si coincide la IP, pero no la MAC, el dispositivo se tratará como desconocido y podrá recibir un bloqueo automático.
+**Esta precisión corrige la redacción más amplia que figuraba en la versión anterior de este informe.**
 
 ### 4.3. WireGuard
 
-Se ha aprobado:
+Se acordó que WireGuard puede quedar sujeto al bloqueo de tráfico en el firewall, pero no se considera una fuente de intentos fallidos de autenticación para detección de fuerza bruta, porque descarta los paquetes no válidos en silencio. La retirada de la clave pública del peer corresponde al administrador; MUNIO no recibe permisos para modificar peers.
 
-- Incluir WireGuard en la regla flotante `MUNIO-BLK-01`.
-- Bloquear el tráfico del usuario VPN mediante el firewall.
-- Retirar manualmente la clave pública del peer por parte del administrador.
-- Informar desde el panel de que queda pendiente retirar el peer.
-- No conceder a la API de MUNIO permisos para modificar peers de WireGuard.
+### 4.4. Umbrales de detección confirmados
 
-### 4.4. Detección de fuerza bruta
+En la actualización de criterios del 24/11 se confirmaron, entre otros, estos puntos:
 
-Se han aprobado estos criterios:
+- Fuerza bruta: 5 fallos en 10 minutos para SSH y accesos web.
+- WireGuard queda fuera de la detección de fuerza bruta por no ofrecer intentos fallidos observables.
+- RTSP se mantiene como detección obligatoria; el bloqueo requiere una fuente fiable de fallos de autenticación.
+- Escaneo: 20 puertos distintos contra el mismo equipo en 60 segundos.
+- Intentos entre zonas: 5 en 60 segundos, excluyendo broadcast y multicast.
+- Dispositivo desconocido en el rango dinámico de cámaras: bloqueo desde el primer evento.
+- Primer y segundo episodio de bloqueo automático: 1 hora; tercer episodio: 24 horas.
+- Umbrales y duraciones configurables, con valores reducidos para pruebas.
 
-- RTSP contra cámaras: detección obligatoria.
-- Fallos de autenticación del panel desde VPN: detección adicional, si se integra correctamente.
-- SSH: registro informativo, sin generar bloqueos automáticos.
+Estos criterios se incorporaron mediante la PR #7, fusionada el 24/11.
 
-### 4.5. Alias y sincronización
+### 4.5. Alias y reglas de firewall
 
-Se ha aprobado el diseño siguiente:
+Se actualizó el nombre del alias a munio_bloqueados, de tipo Host(s), y se documentó la regla flotante en las interfaces correspondientes, excluyendo gestión. La documentación de la PR #8 normaliza el nombre del alias y actualiza la matriz de reglas.
 
-- Alias de OPNsense: `MUNIO_BLOQUEADOS`.
-- Tipo preferido: `External (advanced)`.
-- PostgreSQL como fuente de verdad.
-- Sincronización periódica del alias cada minuto.
-- No modificar el alias a ciegas ante fallos de PostgreSQL o de la API.
-- Mantener `Host(s)` como alternativa si no es posible limitar suficientemente los permisos de la API.
+## 5. Direccionamiento y laboratorio
 
-### 4.6. Criterios operativos de respuesta
+Se ha trabajado sobre la documentación de direccionamiento y la preparación de las redes virtuales.
 
-También he aprobado los siguientes criterios:
+La PR #6 integró en main:
 
-- Contar conexiones distintas e ignorar retransmisiones SYN.
-- Contabilizar reincidencias a partir de la finalización de un bloqueo automático anterior.
-- Excluir bloqueos manuales y alertas durante un bloqueo activo del recuento de reincidencias.
-- Aplicar un bloqueo de 24 horas en el tercer episodio.
-- No atribuir automáticamente la reincidencia al dispositivo anterior cuando cambia la MAC de un dispositivo interno.
-- Permitir únicamente a un administrador desactivar el modo solo alertas.
-- Registrar en auditoría la activación y desactivación de dicho modo.
-- Realizar hasta tres reintentos ante errores transitorios de API, sin reintentar errores 400, 401 o 403.
-- Utilizar un único proceso escritor para evitar sobrescrituras del alias.
-- Ante una emergencia, desactivar `MUNIO-BLK-01`, conservar el alias y avisar al administrador.
-- Utilizar `Block` en lugar de `Reject`.
-- Limitar los bloqueos automáticos a diez por minuto; al alcanzar el límite, activar el modo solo alertas.
+- docs/red/direccionamiento.md
+- lab/crear-redes.ps1
+- lab/conectar-vms.ps1
 
-**Estado:** decisiones aprobadas por Alejandro y confirmadas por Germán el 23/11/2026. Las comprobaciones técnicas correspondientes siguen pendientes de sus respectivos sprints.
+Los dos scripts superaron la comprobación de sintaxis de PowerShell. La ejecución real y la comprobación de conectividad de las máquinas virtuales deben quedar verificadas y documentadas, no darse por completadas solo por superar la comprobación de sintaxis.
 
-## 5. Direccionamiento de Kali y VPN
+La propuesta de IP WAN fija de OPNsense 192.168.100.3 sigue pendiente de confirmación de Alex.
 
-Se ha confirmado la distribución de direcciones para los escenarios de prueba de Kali, que está bajo responsabilidad de Germán:
+## 6. Prueba 802.1Q del 25/11/2026
 
-| Escenario | Dirección de Kali |
-|---|---|
-| WAN | `192.168.100.50` |
-| Invitados | `10.10.50.90` |
-| Confianza | `10.10.20.91` |
-| VPN | `10.10.99.90` |
+Germán ha realizado y documentado una prueba funcional de VLAN 802.1Q en OPNsense. He incorporado su memoria y las evidencias a la PR #8.
 
-Se mantiene `10.10.99.11` para el primer usuario real de VPN y `10.10.99.91` como posible cliente adicional de pruebas.
+Resultados documentados:
 
-**Estado:** distribución confirmada.
+- VLAN 20: conectividad ICMP permitida, 4 respuestas de 4.
+- VLAN 50: conectividad ICMP bloqueada, 0 respuestas de 4, por la denegación por defecto.
+- Las capturas muestran las etiquetas VLAN y los bloqueos registrados en el firewall.
 
-## 6. Coordinación con el equipo
+Archivos incorporados a la PR #8:
 
-Durante el sprint he participado en la revisión conjunta de los diseños y en la resolución de discrepancias entre la documentación y las decisiones técnicas.
+- docs/red/memoria-real-simulado.md
+- docs/red/evidencias/README.md
+- docs/red/evidencias/8021q-01-ping-vlan20-y-captura.png
+- docs/red/evidencias/8021q-02-captura-vlan50.png
+- docs/red/evidencias/8021q-03-registro-firewall.png
 
-En particular:
+**Estado:** subidos a la rama arreglos-s0bis, commit 8e641ef, y visibles en la PR #8. Todavía no están en main, porque la PR sigue pendiente de revisión y aprobación.
 
-- He revisado las observaciones técnicas aportadas por Germán y su asistente de IA.
-- He participado en la aclaración de los criterios de lista blanca y excepciones.
-- He aprobado los criterios de respuesta automática.
-- He enviado a Germán un resumen consolidado para su revisión.
-- He obtenido su confirmación del conjunto de decisiones el 23/11/2026.
+## 7. Estado actual: completado, pendiente y fechas
 
-La asignación de la IP WAN fija de OPNsense continúa pendiente de Alex.
+El Sprint 2 oficial, «Diseño del laboratorio», comprende del 16/11/2026 al 04/12/2026. La fecha límite del sprint es el **04/12/2026**.
 
-## 7. Tareas pendientes
+### 7.1. Completado e integrado en main
 
-A fecha de 23/11/2026, quedan las siguientes tareas de mi responsabilidad:
+- Documentación de diseño del panel, base de datos, API, secuencia y secretos (PR #5).
+- Integración del plan de direccionamiento y los scripts de preparación de redes virtuales (PR #6).
+- Actualización de criterios de detección y respuesta automática (PR #7).
 
-1. Crear el documento consolidado `docs/diseno/respuesta-automatica.md`.
-2. Actualizar el Anexo E con los criterios aprobados de detección, lista blanca y bloqueos.
-3. Revisar `docs/red/matriz-reglas.md` para mantener la coherencia con el diseño aprobado.
-4. Actualizar el Anexo C con las direcciones definitivas de Kali y VPN.
-5. Revisar los ejemplos JSON y las fichas de pruebas que puedan verse afectados por las decisiones.
-6. Comprobar durante la integración que los incidentes llegan correctamente, se almacenan en PostgreSQL y se reflejan en el panel y la auditoría.
+### 7.2. Subido a GitHub, pendiente de revisión
 
-Las validaciones técnicas de WireGuard, API, Suricata, mDNS, umbrales, `flowbits`, errores 401 y estados `pf` se realizarán en los sprints correspondientes, coordinadamente con los responsables de infraestructura.
+- PR #8 abierta en arreglos-s0bis.
+- Correcciones de direccionamiento, matriz de reglas, respuesta automática, documentación de OPNsense y ejemplos JSON.
+- Memoria y tres capturas de la prueba 802.1Q aportadas por Germán.
 
-## 8. Conclusión
+### 7.3. Pendiente de completar antes del 04/12/2026
 
-Durante este sprint he completado cinco entregables principales de diseño: panel, modelo de datos, API, diagrama de secuencia y documentación de secretos. Todos ellos están integrados en la rama principal del repositorio.
+1. Confirmar los recursos reales del portátil y dejar documentada la asignación de CPU, RAM y almacenamiento para las máquinas virtuales.
+2. Cerrar la definición de las máquinas virtuales OPNsense, Debian, Kali y Alpine.
+3. Ejecutar los scripts de creación y conexión de redes virtuales y comprobar su funcionamiento real.
+4. Verificar y documentar la conectividad entre las máquinas virtuales y que la configuración corresponde al direccionamiento y las reglas acordadas.
+5. Completar la revisión de la PR #8 y resolver las observaciones que puedan surgir antes de fusionarla.
 
-Además, he participado en la definición y aprobación de los criterios de respuesta automática, coordinando su revisión con Germán y dejando confirmadas las decisiones de diseño a fecha de 23/11/2026.
+La comprobación de sintaxis de los scripts ya está hecha; lo pendiente es su ejecución y validación efectiva en el laboratorio.
 
-Mi trabajo se ha centrado en la capa de servicios, documentación, integración y diseño funcional de MUNIO AAI. La siguiente fase consiste en consolidar documentalmente las decisiones aprobadas y preparar su futura integración y validación en el laboratorio.
+### 7.4. Confirmaciones externas pendientes
 
-**Fecha de actualización:** 23/11/2026.
+- **Germán:** revisar y aprobar la PR #8. Además, confirmar si los fallos de autenticación del panel HTTPS se obtendrán de Suricata o de los registros de la propia aplicación. La PR mantiene este punto abierto porque afecta al valor fuente del ejemplo JSON y a la integración de la detección.
+- **Alex:** confirmar si la IP WAN fija de OPNsense será 192.168.100.3.
+
+## 8. ¿Necesito algo de Germán?
+
+La parte de pruebas de VLAN 802.1Q que Germán ha comunicado como terminada ya está documentada y sus capturas están incorporadas a la PR #8.
+
+Por mi parte, necesito de Germán únicamente:
+
+1. La revisión de la PR #8 y sus observaciones o aprobación.
+2. La confirmación técnica sobre la fuente de los fallos de autenticación HTTPS del panel (Suricata o logs de la aplicación).
+
+No necesito que repita la prueba 802.1Q salvo que durante la revisión aparezca alguna discrepancia.
+
+## 9. Conclusión y estado a 25/11/2026
+
+El diseño funcional y documental principal está integrado en main. También están integradas las actualizaciones de laboratorio y de respuesta automática de las PR #6 y #7.
+
+La PR #8 reúne las correcciones documentales y la evidencia de la prueba 802.1Q, pero sigue pendiente de revisión; por tanto, esos cambios aún no forman parte de main.
+
+El trabajo que queda para cerrar el Sprint 2 se concentra en terminar de definir los recursos y las máquinas virtuales, ejecutar y validar los scripts en el laboratorio, documentar las comprobaciones y cerrar la revisión de la PR #8.
+
+**Fecha de actualización:** 25/11/2026.  
+**Fecha límite oficial del Sprint 2:** 04/12/2026.

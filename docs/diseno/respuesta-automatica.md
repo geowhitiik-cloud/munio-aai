@@ -39,7 +39,8 @@ Las detecciones aprobadas son las siguientes:
 | Fuerza bruta contra RTSP de las cámaras | Se mantiene como detección obligatoria y susceptible de bloqueo automático; se aplicará el umbral de 5 fallos en 10 minutos cuando la fuente permita identificar fallos de autenticación fiables |
 | Fuerza bruta contra accesos web con contraseña (panel MUNIO, web de cámaras y web de OPNsense) | 5 fallos en 10 minutos; el caso prioritario y verificable es el panel MUNIO desde la VPN. Los accesos web de administración solo están disponibles desde gestión, que queda excluida |
 | Fuerza bruta contra SSH (OPNsense y `munio-srv`) | Se registran 5 fallos en 10 minutos como criterio de detección. Se mantiene principalmente como detección informativa/de respaldo porque SSH solo está disponible desde gestión, excluida de bloqueos |
-| Escaneo de puertos | 20 puertos distintos contra un mismo equipo en 60 segundos: bloqueo automático |\n| Saltos o intentos de acceso entre zonas | 5 intentos en 60 segundos; se excluyen broadcast (`.255`) y multicast (`224.0.0.0/4`) |
+| Escaneo de puertos | 20 puertos distintos contra un mismo equipo en 60 segundos: bloqueo automático |
+| Saltos o intentos de acceso entre zonas | 5 intentos en 60 segundos; se excluyen broadcast (`.255`) y multicast (`224.0.0.0/4`) |
 | Actividad de cámaras registradas | Genera avisos, pero nunca un bloqueo automático |
 | Dispositivo desconocido en la zona de cámaras | En el rango dinámico `10.10.40.20`–`10.10.40.29`, cualquier tráfico de un dispositivo no registrado puede activar bloqueo automático desde el primer evento |
 
@@ -65,7 +66,9 @@ Se validarán durante S2–S3 el orden de evaluación de reglas y `flowbits`, el
 - Las retransmisiones SYN no cuentan como intentos nuevos.
 - Para TCP y UDP se utiliza la combinación de origen, destino, protocolo y puertos (4-tupla).
 - Para ICMP se identifica el destino.
-- Los eventos de mDNS por UDP 5353 quedan excluidos del recuento de intentos.\n- Para escaneo se cuentan puertos de destino distintos contra una misma máquina dentro de la ventana de 60 segundos.\n- Para intentos entre zonas se excluyen direcciones broadcast (`.255`) y multicast (`224.0.0.0/4`).
+- Los eventos de mDNS por UDP 5353 quedan excluidos del recuento de intentos.
+- Para escaneo se cuentan puertos de destino distintos contra una misma máquina dentro de la ventana de 60 segundos.
+- Para intentos entre zonas se excluyen direcciones broadcast (`.255`) y multicast (`224.0.0.0/4`).
 - Las alertas producidas mientras una IP mantiene un bloqueo activo no cuentan para reincidencia.
 
 ## 4. Lista blanca y excepciones
@@ -122,7 +125,7 @@ Una cámara se considera registrada únicamente cuando coinciden su dirección I
 
 Se utilizará el alias:
 
-`MUNIO_BLOQUEADOS`
+`munio_bloqueados`
 
 El tipo acordado es `Host(s)`. La integración debe gestionar las direcciones del alias mediante la API con los permisos mínimos necesarios.
 
@@ -137,7 +140,7 @@ Características previstas:
 - Acción: `Block`.
 - `Quick`: activado.
 - Registro: activado.
-- Origen: alias `MUNIO_BLOQUEADOS`.
+- Origen: alias `munio_bloqueados`.
 - Interfaces: todas las interfaces necesarias para cubrir las zonas, incluida la VPN/WireGuard, excepto la interfaz de gestión.
 - La zona de gestión queda excluida.
 - No se utilizará `Reject`.
@@ -232,7 +235,7 @@ Si el servicio MUNIO deja de responder o se detecta un comportamiento inseguro d
 
 1. El administrador accede a OPNsense desde la red de gestión.
 2. Desactiva la regla flotante `MUNIO-BLK-01`.
-3. Conserva el contenido del alias `MUNIO_BLOQUEADOS`; no lo vacía automáticamente.
+3. Conserva el contenido del alias `munio_bloqueados`; no lo vacía automáticamente.
 4. Se notifica al administrador.
 5. Se registra la incidencia y el motivo de la intervención.
 6. Antes de reactivar la regla, se comprueba la coherencia entre PostgreSQL y el alias mediante la reconciliación.

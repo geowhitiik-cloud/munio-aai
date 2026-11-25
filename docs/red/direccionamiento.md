@@ -1,6 +1,6 @@
 # Plan de direccionamiento — Munio AAI
 
-**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 3 (23/11/2026, con las MAC del laboratorio)
+**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 3.1 (25/11/2026: MAC del laboratorio + equipos de prueba recuperados)
 
 ## 1. Tabla de zonas
 
@@ -48,21 +48,32 @@ El tercer octeto coincide con el número de VLAN. Los nombres de zona son los qu
 | `.30` | Libre |
 | `.31` | Broadcast |
 
-## 4. IP fijas
+## 4. IP fijas y equipos de prueba
 
 Un equipo lleva IP fija cuando otros tienen que saber siempre dónde está o cuando una regla del firewall lo nombra. El equipo principal de cada zona acaba en `.10`, para que se reconozca solo con ver la IP.
 
 | Equipo | IP | Por qué es fija | MAC |
 |---|---|---|---|
-| OPNsense | `.1` de cada zona | Es la puerta de enlace y el DNS de todos | — |
+| OPNsense | `.1` de cada zona interna y VPN | Es la puerta de enlace y el DNS de las zonas correspondientes | — |
+| OPNsense — WAN | `192.168.100.3` (propuesta; **pendiente de confirmar por Alex**) | Dirección fija de la interfaz WAN en la red `munio-wan`. Hace falta porque la configuración de WireGuard de Kali necesita saber a qué IP conectarse y la prueba P23 la usa como destino. Es la que OPNsense recibe ahora por DHCP; hay que fijarla y comprobar que no choca con el DHCP de `munio-wan` | — |
 | Windows del laboratorio | 10.10.10.2 | Equipo de administración | — |
 | munio-srv | 10.10.10.10 | El panel está siempre en la misma dirección y hay reglas que la nombran | `08:00:27:9b:f7:49` |
 | alpine-confianza | 10.10.20.90 | Solo en el laboratorio: las pruebas del firewall la usan como destino y así se repiten siempre con el mismo comando. En una casa real, los móviles reciben IP dinámica | `08:00:27:f4:4d:fb` |
 | alpine-iot (MQTT) | 10.10.30.10 | Los aparatos de la casa envían sus datos a esta IP | `08:00:27:05:e3:ce` |
 | alpine-cam | 10.10.40.10 | La familia y la VPN la buscan para ver el vídeo y el panel tiene que saber dónde está | `08:00:27:ff:f4:5f` |
 
-**Sin IP fija:**
-- **Kali:** es el atacante, alguien de fuera que coge la IP que le toque en la zona donde se conecte. Así es más realista y la IP que recibe delata desde qué zona ataca (10.10.50.x = invitados).
+**Kali — equipo de pruebas:**
+
+Kali es la máquina de pruebas de seguridad y está administrada por Germán. No es un equipo protegido ni forma parte de la lista blanca: sus direcciones pueden recibir bloqueos durante las pruebas. Tiene una IP fija en cada escenario para que las pruebas se repitan siempre igual (mismo motivo que alpine-confianza), siguiendo el rango `.90 – .99` de equipos de prueba.
+
+| Ubicación de Kali | Dirección asignada |
+|---|---|
+| WAN | `192.168.100.50` |
+| Invitados | `10.10.50.90` |
+| Confianza | `10.10.20.91` |
+| VPN WireGuard | `10.10.99.90` |
+
+Las direcciones corresponden a los distintos escenarios de laboratorio. Kali cambia de red según la prueba que se esté realizando.
 
 **VPN WireGuard:** en WireGuard no hay DHCP; cada dispositivo recibe su IP a mano al crearle su clave. Se asignan a partir de 10.10.99.11 (10.10.99.11, .12, .13…), una por dispositivo, dentro del rango de fijas. Así, en los registros se sabe qué dispositivo se ha conectado desde fuera. En el laboratorio, Kali hace de «familia fuera de casa» con la 10.10.99.90, siguiendo el rango `.90 – .99` de equipos de prueba.
 
@@ -80,4 +91,5 @@ El DHCP de cada zona reparte como DNS la `.1` de su zona, que es OPNsense. Si un
 
 ## 6. Pendiente
 
+- Confirmar y fijar la IP de la interfaz WAN de OPNsense (Alex). Propuesta: `192.168.100.3`.
 - Comprobar con `ipconfig` que las redes de casa de los portátiles del laboratorio no usan 10.10.x.x ni 192.168.100.x.
