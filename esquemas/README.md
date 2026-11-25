@@ -5,7 +5,9 @@ Formato JSON de los incidentes y bloqueos, sus esquemas, ejemplos y decisiones d
 
 ## Objetivo
 
-Definir formatos JSON comunes para representar los incidentes de seguridad detectados por Suricata, OPNsense, OpenCanary y el sistema DNS.
+Definir formatos JSON comunes para representar los incidentes de seguridad detectados por Suricata, OPNsense, OpenCanary, el sistema DNS y los registros de autenticación de la aplicación MUNIO.
+
+Los intentos fallidos de acceso al panel MUNIO se obtienen de los registros de la propia aplicación, ya que el tráfico HTTPS está cifrado y Suricata no puede identificar directamente los fallos de autenticación. Estas detecciones se normalizan en el formato común de incidentes.
 
 Estos formatos permiten centralizar los incidentes y bloqueos, facilitar su almacenamiento en PostgreSQL, su procesamiento por el backend y su visualización en el panel web.
 
