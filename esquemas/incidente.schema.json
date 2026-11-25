@@ -58,6 +58,7 @@
     "fuente": {
       "enum": [
         "suricata",
+        "munio",
         "opnsense",
         "opencanary",
         "dns"

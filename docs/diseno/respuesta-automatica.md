@@ -2,7 +2,7 @@
 
 **Responsables:** Germán (reglas y seguridad) · Alejandro (secuencia, ingesta e integración) · Alex (sistemas e infraestructura)
 **Fase:** Sprint 0 bis — Diseño
-**Actualización:** 24/11/2026
+**Actualización:** 25/11/2026
 **Estado:** decisiones de diseño aprobadas; validaciones técnicas pendientes según el apartado 11.
 
 ## 1. Objetivo
@@ -18,8 +18,8 @@ La respuesta debe ser:
 
 ## 2. Recorrido de una alerta
 
-1. **Detección:** Suricata, en modo IDS, y los registros del firewall de OPNsense generan eventos.
-2. **Envío:** OPNsense envía los registros por syslog a `munio-srv` (`10.10.10.10`).
+1. **Detección:** Suricata, en modo IDS, y los registros del firewall de OPNsense generan eventos. Por separado, la aplicación MUNIO registra los intentos fallidos de inicio de sesión en su panel web.
+2. **Envío:** OPNsense envía sus registros por syslog a `munio-srv` (`10.10.10.10`). Los fallos de autenticación del panel se obtienen directamente de los registros de la aplicación MUNIO.
 3. **Ingesta:** MUNIO recibe y normaliza los eventos para que el motor pueda procesarlos.
 4. **Evaluación:** el motor agrupa los eventos, identifica el origen, la zona y el tipo de actividad, y comprueba los umbrales.
 5. **Exclusiones:** antes de solicitar un bloqueo, comprueba las IP protegidas, la zona de origen y el inventario de cámaras.
@@ -88,7 +88,7 @@ Las siguientes direcciones no pueden recibir bloqueos automáticos:
 | Servidor MUNIO | `10.10.10.10` |
 | Equipo administrador | `10.10.10.2` |
 
-La IP fija de la interfaz WAN de OPNsense queda pendiente de que Alex la asigne.
+La IP fija propuesta para la interfaz WAN de OPNsense es `192.168.100.3`; Alex debe confirmar su asignación y fijarla en OPNsense.
 
 La zona de gestión queda excluida de la regla flotante. Además, el motor descarta los eventos cuyo origen pertenece a gestión, registrando el motivo `zona_gestion`.
 
@@ -118,6 +118,10 @@ Una cámara se considera registrada únicamente cuando coinciden su dirección I
 - El administrador puede bloquearlas manualmente.
 - Si una IP coincide con una cámara registrada, pero la MAC es distinta, el dispositivo se considera desconocido y puede recibir un bloqueo automático.
 - Las cámaras registradas deben identificarse mediante la pareja IP-MAC, no únicamente por la reserva de IP.
+
+### 4.4. Fuente de los fallos de inicio de sesión del panel MUNIO
+
+Los fallos de autenticación del panel web de MUNIO se obtienen de los **registros de la propia aplicación MUNIO**, no de Suricata. La aplicación registra los intentos fallidos de inicio de sesión y MUNIO utiliza esos eventos para aplicar el umbral de fuerza bruta web (5 fallos en 10 minutos). Por tanto, estos incidentes deben identificarse con `"fuente": "munio"` en el esquema y en los ejemplos JSON. Suricata continúa siendo una fuente independiente para las alertas de red que detecta.
 
 ## 5. Aplicación de bloqueos en OPNsense
 
