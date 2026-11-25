@@ -91,4 +91,5 @@ El DHCP de cada zona reparte como DNS la `.1` de su zona, que es OPNsense. Si un
 
 ## 6. Pendiente
 
+- Confirmar y fijar la IP de la interfaz WAN de OPNsense (Alex). Propuesta: `192.168.100.3`.
 - Comprobar con `ipconfig` que las redes de casa de los portátiles del laboratorio no usan 10.10.x.x ni 192.168.100.x.
