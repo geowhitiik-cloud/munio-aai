@@ -14,3 +14,12 @@
 # Python
 __pycache__/
 .venv/
+
+# Copias de configuración de OPNsense (llevan la clave privada del certificado)
+opnsense/*.xml
+config-*.xml
+
+# Claves y certificados
+*.key
+*.pem
+*.p12
