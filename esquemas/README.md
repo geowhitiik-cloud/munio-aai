@@ -91,7 +91,7 @@ Los identificadores de ejemplo permiten comprobar esta relación:
 - Incidente de salto de zona IoT: bloqueo `43`.
 - Incidente de fuerza bruta SSH: bloqueo `44`.
 
-La política inicial de bloqueo contempla 60 minutos para la primera detección y 24 horas para reincidencias, pendiente de validación definitiva con el equipo de redes.
+La política acordada contempla una hora para el primer y el segundo episodio de bloqueo automático, y 24 horas a partir del tercer episodio. Las duraciones se mantienen configurables para las pruebas del laboratorio.
 
 ## Acciones de seguridad e inteligencia artificial
 
@@ -141,5 +141,5 @@ Algunas decisiones deberán confirmarse con el equipo antes de cerrar el formato
 - Representación de incidentes con varios destinos, puertos o firmas.
 - Tratamiento de `credenciales_defecto` como incidente o hallazgo de auditoría.
 - Correspondencia definitiva entre severidad de Suricata y severidad común.
-- Política definitiva de duración y reincidencia de bloqueos.
+- Ajuste de umbrales y ventanas temporales tras las pruebas del laboratorio.
 - Normalización de protocolos y tratamiento de IPv6.
