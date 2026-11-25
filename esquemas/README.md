@@ -89,7 +89,7 @@ Los identificadores de ejemplo permiten comprobar esta relación:
 
 - Incidente de escaneo: bloqueo `42`.
 - Incidente de salto de zona IoT: bloqueo `43`.
-- Incidente de fuerza bruta SSH: bloqueo `44`.
+- Incidente de fuerza bruta contra el panel MUNIO desde la VPN: bloqueo `44`.
 
 La política acordada contempla una hora para el primer y el segundo episodio de bloqueo automático, y 24 horas a partir del tercer episodio. Las duraciones se mantienen configurables para las pruebas del laboratorio.
 
