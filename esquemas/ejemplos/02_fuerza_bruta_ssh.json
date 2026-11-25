@@ -6,21 +6,21 @@
   "tipo": "fuerza_bruta",
   "severidad": "alta",
   "origen": {
-    "ip": "192.168.100.50",
-    "mac": "08:00:27:aa:bb:01",
-    "zona": "invitados",
+    "ip": "10.10.99.90",
+    "mac": null,
+    "zona": "vpn",
     "dispositivo": "kali"
   },
   "destino": {
-    "ip": "10.10.20.101",
-    "puerto": 22,
+    "ip": "10.10.10.10",
+    "puerto": 443,
     "protocolo": "tcp",
-    "zona": "confianza"
+    "zona": "gestion"
   },
   "deteccion": {
-    "firma": "ET SCAN SSH BruteForce (firma de ejemplo, SID pendiente de verificar)",
-    "sid": 2001219,
-    "eventos": 120,
+    "firma": "MUNIO WEB Login Brute Force (regla de ejemplo; SID de Suricata no aplicable)",
+    "sid": null,
+    "eventos": 5,
     "primera_vez": "2026-11-20T18:50:30+01:00",
     "ultima_vez": "2026-11-20T18:52:10+01:00"
   },
@@ -31,7 +31,7 @@
   "accion": "bloquear",
   "bloqueo_id": 44,
   "explicacion": {
-    "texto": "Se detectaron 120 intentos de acceso SSH desde una IP del laboratorio en menos de 2 minutos.",
+    "texto": "Se detectaron 5 fallos de autenticación contra el panel MUNIO desde Kali por la VPN en menos de 10 minutos.",
     "generada_por": "plantilla"
   },
   "estado": "abierto"
