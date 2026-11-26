@@ -1,8 +1,8 @@
 # Diseño de la respuesta automática — MUNIO AAI
 
 **Responsables:** Germán (reglas y seguridad) · Alejandro (secuencia, ingesta e integración) · Alex (sistemas e infraestructura)
-**Fase:** Sprint 0 bis — Diseño
-**Actualización:** 25/11/2026
+**Fase:** Sprint 2 — Diseño del laboratorio
+**Actualización:** 26/11/2026
 **Estado:** decisiones de diseño aprobadas; validaciones técnicas pendientes según el apartado 11.
 
 ## 1. Objetivo
