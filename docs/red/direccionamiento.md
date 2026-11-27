@@ -10,7 +10,7 @@
 | Gestión (`gestion`) | 10 | 10.10.10.0/24 | 255.255.255.0 | 10.10.10.1 | 10.10.10.1 | 10.10.10.255 | .100 – .199 | `em1` |
 | Confianza (`confianza`) | 20 | 10.10.20.0/24 | 255.255.255.0 | 10.10.20.1 | 10.10.20.1 | 10.10.20.255 | .100 – .199 | `em2` |
 | IoT (`iot`) | 30 | 10.10.30.0/24 | 255.255.255.0 | 10.10.30.1 | 10.10.30.1 | 10.10.30.255 | .100 – .199 | `em3` |
-| Cámaras (`camaras`) | 40 | **10.10.40.0/27** | 255.255.255.224 | 10.10.40.1 | **Sin DNS** (solo NTP a 10.10.40.1) | 10.10.40.31 | .20 – .29 | `em4` |
+| Cámaras (`camaras`) | 40 | 10.10.40.0/24 | 255.255.255.0 | 10.10.40.1 | **Sin DNS** (solo NTP a 10.10.40.1) | 10.10.40.255 | .100 – .199 (solo para dar de alta cámaras nuevas) | `em4` |
 | Invitados (`invitados`) | 50 | 10.10.50.0/24 | 255.255.255.0 | 10.10.50.1 | 10.10.50.1 | 10.10.50.255 | .100 – .199 | `em5` |
 | VPN WireGuard | — | 10.10.99.0/24 | 255.255.255.0 | 10.10.99.1 | 10.10.99.1 | — (túnel) | Sin DHCP: IP fija por dispositivo desde .11 | `wg0` |
 
@@ -22,13 +22,13 @@ El tercer octeto coincide con el número de VLAN. Los nombres de zona son los qu
 
 **Rango privado 10.0.0.0/8.** Usamos direcciones privadas (RFC 1918), que no salen a Internet: OPNsense hace NAT hacia la IP de la WAN. Elegimos el rango 10 y no el 192.168.x.x habitual para evitar conflictos con las redes desde las que la familia se conecte por VPN (un hotel, la casa de un amigo), que casi siempre usan 192.168.x.x. Además, todo el diseño cabe en 10.10.0.0/16. Históricamente es el rango privado de clase A, pero hoy se trabaja con CIDR, que es lo que nos permite usar la máscara que queramos.
 
-**Máscaras: criterio mixto.** Munio debe servir para cualquier tipo de familia. En gestión, confianza, IoT e invitados el número de dispositivos varía mucho de una casa a otra, así que usan /24 (253 dispositivos por zona): en una vivienda que no conocemos, una máscara ajustada podría quedarse corta, y cambiarla después obliga a reconfigurar todos los dispositivos. En cámaras el número está acotado (estimamos un máximo de 12 en una casa grande), así que se usa un /27: 30 direcciones útiles, 29 para cámaras. El motivo no es ahorrar direcciones, porque el rango privado no tiene escasez, sino la seguridad: en una red pequeña y casi llena de equipos conocidos, cualquier aparato que no sea una cámara destaca enseguida en las concesiones y en los registros. Se valoró ajustar todas las zonas con VLSM y se descartó por el motivo anterior.
+**Máscaras: /24 en todas las zonas.** Munio debe servir para cualquier tipo de familia, y el número de dispositivos varía mucho de una casa a otra. Por eso todas las zonas usan /24 (253 dispositivos por zona): en una vivienda que no conocemos, una máscara ajustada podría quedarse corta, y cambiarla después obliga a reconfigurar todos los dispositivos. Es una plantilla estándar, igual para una casa con dos cámaras que para una con cuarenta. En un primer planteamiento cámaras era /27 (la red más pequeña para unas 12 cámaras); se revisó el 26/11/2026 y pasa a /24, porque lo que protege la zona son las reservas por MAC, el inventario de cámaras (IP + MAC), el bloqueo automático de cualquier aparato no registrado y la falta de Internet y DNS, y todo eso funciona igual con /24.
 
 **WAN 192.168.100.0/24.** La WAN no forma parte de la casa: es la red que une OPNsense con su propia puerta de enlace hacia Internet. En una vivienda real la pondría la operadora; en el laboratorio es la red NAT `munio-wan` de VirtualBox, cuyo router hace de puerta de enlace de OPNsense. Hay dos puertas de enlace en cadena: los dispositivos salen por OPNsense (la .1 de su zona) y OPNsense sale por el router de la WAN. Que tenga un rango distinto ayuda a ver en los registros qué tráfico viene de fuera. Comprobado que no coincide con la red del instituto (192.168.0.0/22) ni con las redes de VMware del PC.
 
 ## 3. Convención dentro de cada red
 
-**Zonas /24 (gestión, confianza, IoT e invitados):**
+**Todas las zonas (/24):**
 
 | Rango | Uso |
 |---|---|
@@ -38,15 +38,7 @@ El tercer octeto coincide con el número de VLAN. Los nombres de zona son los qu
 | `.100 – .199` | DHCP dinámico (100 direcciones, el doble del máximo previsto por zona) |
 | `.200 – .254` | Libre, margen para crecer |
 
-**Cámaras /27 (10.10.40.0 – 10.10.40.31):**
-
-| Rango | Uso |
-|---|---|
-| `.1` | OPNsense (puerta de enlace y NTP) |
-| `.2 – .19` | IP fijas por reserva de MAC (alpine-cam en `.10`, las cámaras nuevas en `.11`, `.12`…) |
-| `.20 – .29` | DHCP dinámico: solo para que una cámara nueva reciba IP la primera vez, se vea su MAC y se le haga la reserva |
-| `.30` | Libre |
-| `.31` | Broadcast |
+**Cámaras:** sigue la misma convención, con dos diferencias. Las cámaras registradas tienen siempre reserva por MAC en `.2 – .89` (alpine-cam en `.10`, las cámaras nuevas en `.11`, `.12`…), y el DHCP dinámico (`.100 – .199`) solo sirve para que una cámara nueva reciba IP la primera vez, se vea su MAC y se le haga la reserva. Cualquier aparato que no esté registrado y aparezca en cámaras se bloquea automáticamente desde el primer evento.
 
 ## 4. IP fijas y equipos de prueba
 
@@ -77,7 +69,7 @@ Las direcciones corresponden a los distintos escenarios de laboratorio. Kali cam
 
 **VPN WireGuard:** en WireGuard no hay DHCP; cada dispositivo recibe su IP a mano al crearle su clave. Se asignan a partir de 10.10.99.11 (10.10.99.11, .12, .13…), una por dispositivo, dentro del rango de fijas. Así, en los registros se sabe qué dispositivo se ha conectado desde fuera. En el laboratorio, Kali hace de «familia fuera de casa» con la 10.10.99.90, siguiendo el rango `.90 – .99` de equipos de prueba.
 
-**Cámaras nuevas:** se conectan, reciben una IP dinámica, se mira su MAC en las concesiones de OPNsense y se crea una reserva en el rango fijo (10.10.40.11, .12…). Una cámara no debería quedarse nunca en el rango dinámico: si en cámaras hay una IP de `.20 – .29` que nadie ha añadido, es sospechosa.
+**Cámaras nuevas:** se conectan, reciben una IP dinámica, se mira su MAC en las concesiones de OPNsense y se crea una reserva en el rango fijo (10.10.40.11, .12…). Una cámara no debería quedarse nunca en el rango dinámico: si en cámaras hay una IP de `.100 – .199` que nadie ha añadido, es sospechosa.
 
 **alpine-trunk** (solo para la prueba 802.1Q, red `munio-trunk`, sin reserva): `08:00:27:4a:d9:3d`.
 
