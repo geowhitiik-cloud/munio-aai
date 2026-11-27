@@ -1,6 +1,6 @@
 # Plan de direccionamiento — Munio AAI
 
-**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 3.1 (25/11/2026: MAC del laboratorio + equipos de prueba recuperados)
+**Responsable:** Germán · **Tarea:** T03 · **Sprint 2** · Versión 3.2 (26/11/2026: cámaras pasa a /24 y WAN de OPNsense fijada)
 
 ## 1. Tabla de zonas
 
