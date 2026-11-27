@@ -1,6 +1,6 @@
 # Matriz de reglas entre zonas — Munio AAI
 
-**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 4.1 (25/11/2026: nombre del alias unificado)
+**Responsable:** Germán · **Tarea:** T03 · **Sprint 2** · Versión 4.2 (26/11/2026: cámaras pasa a /24)
 
 Direcciones: ver `direccionamiento.md`.
 
@@ -41,7 +41,7 @@ Filas = origen, columnas = destino.
 - **Cámaras → Internet: no. ¿Por qué las cámaras no salen a Internet?** Porque no lo necesitan: para ver el vídeo desde fuera de casa somos nosotros los que entramos en la red por la VPN (VPN-02); la cámara nunca tiene que salir. Y abrirlo sería peligroso: las cámaras baratas suelen traer contraseñas de fábrica y casi nunca se actualizan, que es justo lo que aprovechó la red de bots Mirai en 2016 para controlar desde Internet cientos de miles de cámaras. Una cámara con salida también podría enviar imágenes de dentro de casa a la nube del fabricante o a un atacante sin que la familia lo sepa. Sin salida, aunque alguien tome el control de una cámara, no puede recibir órdenes de fuera ni sacar nada. Las cámaras solo pueden pedir la hora a OPNsense (NTP), y cualquier otro intento de salir es señal de que la cámara está comprometida y genera una alerta.
 
 - **VPN → Confianza: no.** No hay un uso real que lo necesite (para pasar archivos ya están la nube o el correo). Si se abriera, un móvil robado con la VPN configurada llegaría a los móviles y portátiles de la familia, que es la zona más privada de la casa. Con lo decidido, ese móvil solo vería el panel y el vídeo de las cámaras.
-- **VPN → Internet: no (túnel dividido).** Munio protege la casa; la navegación fuera de casa queda fuera del alcance. Por el túnel solo pasa lo que va a la casa (el panel y el vídeo de las cámaras), y el resto va directo a Internet desde donde esté la persona. Así no se ralentiza la navegación ni se gasta la conexión de casa. En la configuración de WireGuard de cada dispositivo, `AllowedIPs` incluye solo `10.10.10.10/32` y `10.10.40.0/27`.
+- **VPN → Internet: no (túnel dividido).** Munio protege la casa; la navegación fuera de casa queda fuera del alcance. Por el túnel solo pasa lo que va a la casa (el panel y el vídeo de las cámaras), y el resto va directo a Internet desde donde esté la persona. Así no se ralentiza la navegación ni se gasta la conexión de casa. En la configuración de WireGuard de cada dispositivo, `AllowedIPs` incluye solo `10.10.10.10/32` y `10.10.40.0/24`.
 
 ## 4. Reglas comunes a todas las zonas
 
