@@ -1,6 +1,6 @@
 # Plan de direccionamiento — Munio AAI
 
-**Responsable:** Germán · **Tarea:** T03 · **Sprint 2** · Versión 3.2 (26/11/2026: cámaras pasa a /24 y WAN de OPNsense fijada)
+**Responsable:** Germán · **Tarea:** T03 · **Sprint 2** · Versión 3.3 (27/11/2026: cámaras pasa a /24, WAN de OPNsense fijada y verificada)
 
 ## 1. Tabla de zonas
 
@@ -22,7 +22,7 @@ El tercer octeto coincide con el número de VLAN. Los nombres de zona son los qu
 
 **Rango privado 10.0.0.0/8.** Usamos direcciones privadas (RFC 1918), que no salen a Internet: OPNsense hace NAT hacia la IP de la WAN. Elegimos el rango 10 y no el 192.168.x.x habitual para evitar conflictos con las redes desde las que la familia se conecte por VPN (un hotel, la casa de un amigo), que casi siempre usan 192.168.x.x. Además, todo el diseño cabe en 10.10.0.0/16. Históricamente es el rango privado de clase A, pero hoy se trabaja con CIDR, que es lo que nos permite usar la máscara que queramos.
 
-**Máscaras: /24 en todas las zonas.** Munio debe servir para cualquier tipo de familia, y el número de dispositivos varía mucho de una casa a otra. Por eso todas las zonas usan /24 (253 dispositivos por zona): en una vivienda que no conocemos, una máscara ajustada podría quedarse corta, y cambiarla después obliga a reconfigurar todos los dispositivos. Es una plantilla estándar, igual para una casa con dos cámaras que para una con cuarenta. En un primer planteamiento cámaras era /27 (la red más pequeña para unas 12 cámaras); se revisó el 26/11/2026 y pasa a /24, porque lo que protege la zona son las reservas por MAC, el inventario de cámaras (IP + MAC), el bloqueo automático de cualquier aparato no registrado y la falta de Internet y DNS, y todo eso funciona igual con /24.
+**Máscaras: /24 en todas las zonas.** Munio debe servir para cualquier tipo de familia, y el número de dispositivos varía mucho de una casa a otra. Por eso todas las zonas usan /24 (253 dispositivos por zona): en una vivienda que no conocemos, una máscara ajustada podría quedarse corta, y cambiarla después obliga a reconfigurar todos los dispositivos. Es una plantilla estándar, igual para una casa con dos cámaras que para una con cuarenta. La seguridad de cada zona no la marca la máscara, sino sus reglas. En un primer planteamiento cámaras era /27 (la red más pequeña para unas 12 cámaras); se revisó el 26/11/2026 y pasa a /24, porque lo que protege la zona son las reservas por MAC, el inventario de cámaras (IP + MAC), el bloqueo automático de cualquier aparato no registrado y la falta de Internet y DNS, y todo eso funciona igual con /24.
 
 **WAN 192.168.100.0/24.** La WAN no forma parte de la casa: es la red que une OPNsense con su propia puerta de enlace hacia Internet. En una vivienda real la pondría la operadora; en el laboratorio es la red NAT `munio-wan` de VirtualBox, cuyo router hace de puerta de enlace de OPNsense. Hay dos puertas de enlace en cadena: los dispositivos salen por OPNsense (la .1 de su zona) y OPNsense sale por el router de la WAN. Que tenga un rango distinto ayuda a ver en los registros qué tráfico viene de fuera. Comprobado que no coincide con la red del instituto (192.168.0.0/22) ni con las redes de VMware del PC.
 
@@ -83,6 +83,6 @@ El DHCP de cada zona reparte como DNS la `.1` de su zona, que es OPNsense. Si un
 
 ## 6. Pendiente
 
+- Kali está en la WAN con `192.168.100.50`, dentro del rango del DHCP de `munio-wan` (`.3–.254`): darle una reserva por MAC, igual que a OPNsense, antes de las pruebas del Sprint 3.
+- Quitar a Kali la segunda tarjeta (`eth1`, apagada) antes de las pruebas del Sprint 3.
 - Comprobar con `ipconfig` que las redes de casa de los portátiles del laboratorio no usan 10.10.x.x ni 192.168.100.x.
-
-La WAN de OPNsense queda verificada: reserva DHCP de `192.168.100.3` para `08:00:27:7d:3a:92` en `munio-wan`, comprobada el 27/11/2026. La dirección está dentro del rango DHCP (`.3–.254`); el servidor DHCP usa `.2`. Se conserva la asignación por DHCP y no se configura como IP estática.
