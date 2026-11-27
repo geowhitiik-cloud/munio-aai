@@ -1,6 +1,6 @@
 # Matriz de reglas entre zonas — Munio AAI
 
-**Responsable:** Germán · **Tarea:** T03 · **Sprint 0** · Versión 4.1 (25/11/2026: nombre del alias unificado)
+**Responsable:** Germán · **Tarea:** T03 · **Sprint 2** · Versión 4.2 (26/11/2026: cámaras pasa a /24)
 
 Direcciones: ver `direccionamiento.md`.
 
@@ -41,7 +41,7 @@ Filas = origen, columnas = destino.
 - **Cámaras → Internet: no. ¿Por qué las cámaras no salen a Internet?** Porque no lo necesitan: para ver el vídeo desde fuera de casa somos nosotros los que entramos en la red por la VPN (VPN-02); la cámara nunca tiene que salir. Y abrirlo sería peligroso: las cámaras baratas suelen traer contraseñas de fábrica y casi nunca se actualizan, que es justo lo que aprovechó la red de bots Mirai en 2016 para controlar desde Internet cientos de miles de cámaras. Una cámara con salida también podría enviar imágenes de dentro de casa a la nube del fabricante o a un atacante sin que la familia lo sepa. Sin salida, aunque alguien tome el control de una cámara, no puede recibir órdenes de fuera ni sacar nada. Las cámaras solo pueden pedir la hora a OPNsense (NTP), y cualquier otro intento de salir es señal de que la cámara está comprometida y genera una alerta.
 
 - **VPN → Confianza: no.** No hay un uso real que lo necesite (para pasar archivos ya están la nube o el correo). Si se abriera, un móvil robado con la VPN configurada llegaría a los móviles y portátiles de la familia, que es la zona más privada de la casa. Con lo decidido, ese móvil solo vería el panel y el vídeo de las cámaras.
-- **VPN → Internet: no (túnel dividido).** Munio protege la casa; la navegación fuera de casa queda fuera del alcance. Por el túnel solo pasa lo que va a la casa (el panel y el vídeo de las cámaras), y el resto va directo a Internet desde donde esté la persona. Así no se ralentiza la navegación ni se gasta la conexión de casa. En la configuración de WireGuard de cada dispositivo, `AllowedIPs` incluye solo `10.10.10.10/32` y `10.10.40.0/27`.
+- **VPN → Internet: no (túnel dividido).** Munio protege la casa; la navegación fuera de casa queda fuera del alcance. Por el túnel solo pasa lo que va a la casa (el panel y el vídeo de las cámaras), y el resto va directo a Internet desde donde esté la persona. Así no se ralentiza la navegación ni se gasta la conexión de casa. En la configuración de WireGuard de cada dispositivo, `AllowedIPs` incluye solo `10.10.10.10/32` y `10.10.40.0/24`.
 
 ## 4. Reglas comunes a todas las zonas
 
@@ -51,7 +51,7 @@ Filas = origen, columnas = destino.
 | COM-02 | **Excepción: cámaras sin DNS** (P12) | En cámaras, el puerto 53 se **bloquea y registra** en vez de redirigirse. | Las cámaras no salen a Internet, así que no necesitan resolver nombres. Si una lo intenta, es sospechosa: la consulta no se responde y queda en el registro para que salte la alerta. |
 | WAN-01 | **Desde Internet solo WireGuard** (P09, P23) | En la WAN, una única regla de paso: UDP 51820 hacia la IP de la WAN. | Es lo único que la casa necesita recibir desde fuera. WireGuard no responde a quien no tiene una clave válida, así que en un escaneo ni siquiera aparece. |
 | COM-03 | **Denegar por defecto, con registro** (P13–P22) | Última regla de cada interfaz: bloquear todo, con registro activado y nombre propio (`CON-99`, `IOT-99`, `CAM-99`, `INV-99`, `VPN-99`). | Todo lo que no está permitido se bloquea, y cada intento queda en el registro del firewall. Así Suricata y el motor de reglas lo ven, y el panel muestra desde qué zona y por qué regla se bloqueó. |
-| MUNIO-BLK-01 | **Bloqueo automático de IP** | Regla flotante aplicada a las interfaces internas y VPN. Excluye gestión. Utiliza el alias `munio_bloqueados`. | Los bloqueos automáticos se aplican también a usuarios VPN. Las IP protegidas son las interfaces de OPNsense (`.1` en cada zona interna y VPN), `10.10.10.10` (munio-srv) y `10.10.10.2` (equipo administrador). La IP WAN de OPNsense queda pendiente de asignación. La VPN y Kali no están protegidas y pueden ser bloqueadas. |
+| MUNIO-BLK-01 | **Bloqueo automático de IP** | Regla flotante aplicada a las interfaces internas y VPN. Excluye gestión. Utiliza el alias `munio_bloqueados`. | Los bloqueos automáticos se aplican también a usuarios VPN. Las IP protegidas son las interfaces de OPNsense (`.1` en cada zona interna y VPN), `10.10.10.10` (munio-srv) y `10.10.10.2` (equipo administrador). La WAN de OPNsense está asignada mediante reserva DHCP en `munio-wan`: `192.168.100.3/24`, MAC `08:00:27:7d:3a:92` (`em0`). Germán verificó la reserva y descartó conflictos el 27/11/2026 mediante `VBoxManage list dhcpservers`, consola de OPNsense y `arping` desde Kali (4/4 respuestas de esa MAC). La VPN y Kali no están protegidas y pueden ser bloqueadas. |
 
 **Excepción de cámaras registradas:** una cámara solo queda excluida del bloqueo automático cuando coinciden su dirección IP y su dirección MAC registradas. La excepción se aplica a cualquier tipo de alerta. Si coincide la IP pero no la MAC, el dispositivo se considera desconocido y puede recibir un bloqueo automático. El administrador conserva la posibilidad de bloquear manualmente una cámara registrada.
 
