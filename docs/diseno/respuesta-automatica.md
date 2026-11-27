@@ -42,7 +42,7 @@ Las detecciones aprobadas son las siguientes:
 | Escaneo de puertos | 20 puertos distintos contra un mismo equipo en 60 segundos: bloqueo automático |
 | Saltos o intentos de acceso entre zonas | 5 intentos en 60 segundos; se excluyen broadcast (`.255`) y multicast (`224.0.0.0/4`) |
 | Actividad de cámaras registradas | Genera avisos, pero nunca un bloqueo automático |
-| Dispositivo desconocido en la zona de cámaras | En el rango dinámico `10.10.40.20`–`10.10.40.29`, cualquier tráfico de un dispositivo no registrado puede activar bloqueo automático desde el primer evento |
+| Dispositivo desconocido en la zona de cámaras | En el rango dinámico `10.10.40.100`–`10.10.40.199`, cualquier tráfico de un dispositivo no registrado puede activar bloqueo automático desde el primer evento |
 
 ### 3.1. Umbrales acordados
 
@@ -54,7 +54,7 @@ Los valores iniciales de configuración acordados con Germán son:
 | Fuerza bruta de contraseña (SSH y accesos web) | 5 fallos en 10 minutos | Bloqueo automático cuando el origen y el servicio sean elegibles; SSH y webs de administración desde gestión quedan fuera por la exclusión de esa zona |
 | Fuerza bruta RTSP | Se conserva como detección obligatoria; aplicar 5 fallos en 10 minutos si se pueden obtener fallos de autenticación fiables | Bloqueo automático |
 | Intentos entre zonas | 5 intentos en 60 segundos | Bloqueo automático, excluyendo broadcast y multicast |
-| Dispositivo desconocido en rango dinámico de cámaras | Cualquier tráfico, desde el primer evento, dentro de `10.10.40.20`–`10.10.40.29` | Bloqueo automático |
+| Dispositivo desconocido en rango dinámico de cámaras | Cualquier tráfico, desde el primer evento, dentro de `10.10.40.100`–`10.10.40.199` | Bloqueo automático |
 
 Los umbrales y duraciones deben residir en un archivo de configuración, no codificados directamente en el motor. Para pruebas controladas se permitirá configurar una duración de bloqueo de 5 minutos.
 
@@ -88,7 +88,7 @@ Las siguientes direcciones no pueden recibir bloqueos automáticos:
 | Servidor MUNIO | `10.10.10.10` |
 | Equipo administrador | `10.10.10.2` |
 
-La IP fija propuesta para la interfaz WAN de OPNsense es `192.168.100.3`; Alex debe confirmar su asignación y fijarla en OPNsense.
+La interfaz WAN de OPNsense (`em0`) recibe `192.168.100.3/24` mediante una reserva DHCP en `munio-wan` para la MAC `08:00:27:7d:3a:92`. Germán verificó la reserva con `VBoxManage list dhcpservers` y en la consola de OPNsense el 27/11/2026. También comprobó desde Kali con `arping` que las 4 respuestas correspondían a esa MAC, sin detectar otro equipo usando la IP. Se mantiene DHCP para recibir también el DNS; no es una configuración de IP estática.
 
 La zona de gestión queda excluida de la regla flotante. Además, el motor descarta los eventos cuyo origen pertenece a gestión, registrando el motivo `zona_gestion`.
 
