@@ -55,7 +55,7 @@ Un equipo lleva IP fija cuando otros tienen que saber siempre dónde está o cua
 | Equipo | IP | Por qué es fija | MAC |
 |---|---|---|---|
 | OPNsense | `.1` de cada zona interna y VPN | Es la puerta de enlace y el DNS de las zonas correspondientes | — |
-| OPNsense — WAN | `192.168.100.3` (propuesta; **pendiente de confirmar por Alex**) | Dirección fija de la interfaz WAN en la red `munio-wan`. Hace falta porque la configuración de WireGuard de Kali necesita saber a qué IP conectarse y la prueba P23 la usa como destino. Es la que OPNsense recibe ahora por DHCP; hay que fijarla y comprobar que no choca con el DHCP de `munio-wan` | — |
+| OPNsense — WAN (`em0`) | `192.168.100.3/24` (reserva DHCP por MAC) | Reserva en el DHCP de VirtualBox `munio-wan` para la MAC `08:00:27:7d:3a:92`. Se mantiene DHCP para que OPNsense reciba también el DNS. Verificado el 27/11/2026 con `VBoxManage list dhcpservers`, consola de OPNsense (`WAN (em0) -> v4/DHCP4: 192.168.100.3/24`) y `arping` desde Kali (4/4 respuestas de esa misma MAC; sin conflicto detectado) | `08:00:27:7d:3a:92` |
 | Windows del laboratorio | 10.10.10.2 | Equipo de administración | — |
 | munio-srv | 10.10.10.10 | El panel está siempre en la misma dirección y hay reglas que la nombran | `08:00:27:9b:f7:49` |
 | alpine-confianza | 10.10.20.90 | Solo en el laboratorio: las pruebas del firewall la usan como destino y así se repiten siempre con el mismo comando. En una casa real, los móviles reciben IP dinámica | `08:00:27:f4:4d:fb` |
@@ -91,5 +91,6 @@ El DHCP de cada zona reparte como DNS la `.1` de su zona, que es OPNsense. Si un
 
 ## 6. Pendiente
 
-- Confirmar y fijar la IP de la interfaz WAN de OPNsense (Alex). Propuesta: `192.168.100.3`.
 - Comprobar con `ipconfig` que las redes de casa de los portátiles del laboratorio no usan 10.10.x.x ni 192.168.100.x.
+
+La WAN de OPNsense queda verificada: reserva DHCP de `192.168.100.3` para `08:00:27:7d:3a:92` en `munio-wan`, comprobada el 27/11/2026. La dirección está dentro del rango DHCP (`.3–.254`); el servidor DHCP usa `.2`. Se conserva la asignación por DHCP y no se configura como IP estática.
