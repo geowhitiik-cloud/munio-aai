@@ -88,7 +88,7 @@ Las siguientes direcciones no pueden recibir bloqueos automáticos:
 | Servidor MUNIO | `10.10.10.10` |
 | Equipo administrador | `10.10.10.2` |
 
-La IP fija propuesta para la interfaz WAN de OPNsense es `192.168.100.3`; Alex debe confirmar su asignación y fijarla en OPNsense.
+La interfaz WAN de OPNsense (`em0`) recibe `192.168.100.3/24` mediante una reserva DHCP en `munio-wan` para la MAC `08:00:27:7d:3a:92`. Germán verificó la reserva con `VBoxManage list dhcpservers` y en la consola de OPNsense el 27/11/2026. También comprobó desde Kali con `arping` que las 4 respuestas correspondían a esa MAC, sin detectar otro equipo usando la IP. Se mantiene DHCP para recibir también el DNS; no es una configuración de IP estática.
 
 La zona de gestión queda excluida de la regla flotante. Además, el motor descarta los eventos cuyo origen pertenece a gestión, registrando el motivo `zona_gestion`.
 
