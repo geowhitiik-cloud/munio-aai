@@ -20,3 +20,5 @@
 | `dhcp-05-alpine-cam-antes.png` | DHCP Z7 | 30/11/2026 | alpine-cam por DHCP: `10.10.40.10`, pero recibe DNS `10.10.40.1` (se corrige en Z8) |
 | `dhcp-06-opciones-camaras.png` | DHCP Z8 | 02/12/2026 | Dnsmasq, *DHCP options* de CAMARAS: `dns-server [6]` vacío (sin DNS) y `ntp-server [42]` = `10.10.40.1` |
 | `dhcp-07-alpine-cam-sin-dns.png` | DHCP Z9 | 02/12/2026 | alpine-cam tras renovar la concesión: sigue con `10.10.40.10` y ya no tiene `/etc/resolv.conf` (sin DNS) |
+| `kali-01-reserva-dhcp.txt` | Kali K1 | 02/12/2026 | `VBoxManage list dhcpservers`: en `munio-wan`, reserva `192.168.100.50` para Kali (`08:00:27:b9:94:24`) junto a la `.3` de OPNsense |
+| `kali-02-ip-wan.png` | Kali K2 | 02/12/2026 | `ip -br addr` en Kali: solo `eth0` (sin `eth1`) con `192.168.100.50/24` |
