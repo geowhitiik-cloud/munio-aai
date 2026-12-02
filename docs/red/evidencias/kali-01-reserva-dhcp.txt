@@ -1,0 +1,13 @@
+PS> VBoxManage dhcpserver modify --network=munio-wan --vm=Kali --nic=1 --fixed-address=192.168.100.50
+PS> VBoxManage list dhcpservers   (extracto de munio-wan, 02/12/2026)
+
+NetworkName:    munio-wan
+Dhcpd IP:       192.168.100.2
+LowerIPAddress: 192.168.100.3
+UpperIPAddress: 192.168.100.254
+NetworkMask:    255.255.255.0
+Enabled:        Yes
+Individual Config:    VM NIC: ... slot 0, MAC 08:00:27:b9:94:24
+    Fixed Address:    192.168.100.50
+Individual Config:    VM NIC: ... slot 0, MAC 08:00:27:7d:3a:92
+    Fixed Address:    192.168.100.3

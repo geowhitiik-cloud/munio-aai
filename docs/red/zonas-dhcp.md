@@ -36,7 +36,7 @@ Servicio: **Dnsmasq DNS & DHCP**, el que OPNsense trae por defecto. Escucha DNS 
 | alpine-iot | `10.10.30.10` | `08:00:27:05:e3:ce` |
 | alpine-cam | `10.10.40.10` | `08:00:27:ff:f4:5f` |
 
-munio-srv no lleva reserva: tiene `10.10.10.10` configurada en su propio Debian. Kali tiene su propia tarea (reserva `.50` en `munio-wan`).
+munio-srv no lleva reserva: tiene `10.10.10.10` configurada en su propio Debian. Kali está en la WAN (apartado 5).
 
 **Opciones DHCP de cámaras** (pestaña *DHCP options*):
 
@@ -70,8 +70,24 @@ route -p add 10.10.0.0 mask 255.255.0.0 10.10.10.1
 
 Solo afecta al tráfico del laboratorio. Se mantiene durante el proyecto y se quita al terminar con `route delete 10.10.0.0` (o antes, si el PC se conecta a una red real que use `10.10.x.x`).
 
-## 5. Estado
+## 5. Kali en la WAN
+
+Kali es el atacante externo: tiene **una sola tarjeta** (Adaptador 1) en `munio-wan`, y para los ataques internos se cambia a mano la red de ese mismo adaptador. Se quitó el Adaptador 2 (`eth1`, en una red interna), que venía de la importación: con dos tarjetas, Kali estaría en dos redes a la vez y podría llegar a una zona sin pasar por OPNsense.
+
+Para que `192.168.100.50` no se la pueda dar el DHCP de VirtualBox a otra máquina (el rango es `.3–.254`), se reservó para su MAC, igual que la `.3` de OPNsense:
+
+```powershell
+VBoxManage dhcpserver modify --network=munio-wan --vm=Kali --nic=1 --fixed-address=192.168.100.50
+```
+
+| # | Comprobación | Esperado | Obtenido | Evidencia |
+|---|---|---|---|---|
+| K1 | Reservas del DHCP de `munio-wan` | `.3` para OPNsense (`08:00:27:7d:3a:92`) y `.50` para Kali (`08:00:27:b9:94:24`) | OK | `evidencias/kali-01-reserva-dhcp.txt` |
+| K2 | Tarjetas e IP de Kali | Solo `eth0`, con `192.168.100.50/24` | OK | `evidencias/kali-02-ip-wan.png` |
+
+## 6. Estado
 
 - Instantánea de OPNsense: `S3-zonas`.
 - Copia de la configuración cifrada en el Drive (`config.xml` nunca va a GitHub: lleva la clave privada de la CA y los hashes de las contraseñas).
-- Siguiente: reserva de Kali en `munio-wan` y reglas de la matriz con las pruebas P01–P23 posibles.
+- Kali: instantánea `S3-kali` (sin `eth1` y con la reserva `.50`).
+- Siguiente: reglas de la matriz con las pruebas P01–P23 posibles.
