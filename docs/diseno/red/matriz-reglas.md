@@ -133,7 +133,7 @@ Kali está administrada por Germán y no pertenece a la lista blanca. Se utiliza
 
 ## 8. Pendiente
 
-- Ejecutar las pruebas de conectividad en el laboratorio y guardar capturas en `docs/red/evidencias/`.
+- Ejecutar las pruebas de conectividad en el laboratorio y guardar capturas en `docs/pruebas/sprint-3/evidencias/`.
 - Validar en OPNsense 26.7 que la regla flotante `MUNIO-BLK-01` incluye correctamente la interfaz WireGuard.
 - Comprobar los permisos mínimos necesarios para que MUNIO actualice el alias `munio_bloqueados`.
 - Probar el funcionamiento de `mdns-repeater` entre confianza e IoT. No abrir UDP 5353 en el firewall salvo que las pruebas demuestren que es necesario.

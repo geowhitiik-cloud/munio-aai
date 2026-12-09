@@ -2,7 +2,7 @@
 
 **Responsable:** Germán · **Fechas:** 30/11/2026 y 02/12/2026 · **Laboratorio:** portátil de Germán (VirtualBox) · **Punto de partida:** instantánea `S0-limpia`
 
-Las cinco zonas de `direccionamiento.md` ya funcionan en OPNsense: cada una tiene su interfaz con la `.1/24`, DHCP en `.100–.199` y reservas por MAC para los equipos fijos. Las zonas aún no tienen reglas de firewall, así que todo lo que no es DHCP se bloquea por la denegación por defecto (las reglas de la matriz son la siguiente tarea).
+Las cinco zonas de `docs/diseno/red/direccionamiento.md` ya funcionan en OPNsense: cada una tiene su interfaz con la `.1/24`, DHCP en `.100–.199` y reservas por MAC para los equipos fijos. Las zonas aún no tienen reglas de firewall, así que todo lo que no es DHCP se bloquea por la denegación por defecto (las reglas de la matriz son la siguiente tarea).
 
 ## 1. Interfaces
 

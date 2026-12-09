@@ -11,13 +11,13 @@ No hay que utilizar ni mantener referencias a `conectar-pc.ps1` ni a scripts Bas
 
 ## Estado del laboratorio
 
-Laboratorio completo en el portátil de Germán:
+Laboratorio completo en el portátil de Germán. Desplegarlo es trabajo del Sprint 3 (07/12–18/12/2026) según el cronograma del centro; se adelantó entre el 23/11 y el 03/12/2026, durante el Sprint 2.
 
 - **OPNsense 26.7** con 7 tarjetas de red. WAN `192.168.100.3` mediante reserva en el DHCP de `munio-wan` para la MAC `08:00:27:7d:3a:92` (fijada el 26/11/2026 y verificada el 27/11/2026 con `arping` desde Kali). Instantánea base: `S0-limpia`.
 - **munio-srv** (Debian 13) importado el 27/11/2026 desde el OVA de Alex, con la MAC `08:00:27:9b:f7:49` y en la red de gestión (`10.10.10.10`). Instantánea: `S0-importada`.
 - **Kali** y las cuatro **Alpine** (confianza, IoT, cámaras y trunk).
 
-Conectividad validada el 27/11/2026: ver `docs/red/validacion-conectividad.md`.
+Conectividad validada el 27/11/2026: ver `docs/pruebas/sprint-3/validacion-conectividad.md`.
 
 ## Recursos (Anexo B)
 
@@ -52,11 +52,11 @@ Conectividad validada el 27/11/2026: ver `docs/red/validacion-conectividad.md`.
 
 La RAM asignada (≈ 11,1 GB) coincide con la estimación de la solicitud (≈ 11 GB sin IA). Con la IA local (≈ 15 GB estimados) seguiría habiendo margen sobre el criterio de 4 GB libres. La estimación de la solicitud se hizo con otro equipo (Core Ultra 7 155H, 32 GB); la medición es la del portátil donde corre el laboratorio.
 
-Capturas: `evidencias/recursos-2026-11-27-administrador-tareas.png` y `evidencias/recursos-2026-11-27-medicion-powershell.png`.
+Capturas: `docs/pruebas/sprint-2/evidencias/recursos-2026-11-27-administrador-tareas.png` y `docs/pruebas/sprint-2/evidencias/recursos-2026-11-27-medicion-powershell.png`.
 
 ## Fichas de las máquinas virtuales
 
-Las IP de las Alpine en confianza, IoT y cámaras son las previstas en `docs/red/direccionamiento.md`. Las reciben cuando se configuren las zonas en OPNsense (Sprint 3); hoy esas zonas aún no tienen DHCP.
+Las IP de las Alpine en confianza, IoT y cámaras son las previstas en `docs/diseno/red/direccionamiento.md`. Desde el 30/11/2026 (Sprint 3) las reciben por DHCP con reserva por MAC: ver `docs/pruebas/sprint-3/zonas-dhcp.md`.
 
 **OPNsense**
 
@@ -82,7 +82,7 @@ Las IP de las Alpine en confianza, IoT y cámaras son las previstas en `docs/red
 |---|---|
 | Sistema | Kali Linux (usuario `munio`; nmap, hydra y wireguard-tools) |
 | Recursos | 2 vCPU · 2048 MB · disco de 30 GB |
-| Tarjetas | `eth0` → `munio-wan` (`08:00:27:b9:94:24`, `192.168.100.50/24`) · `eth1` → `munio-confianza` (`08:00:27:a7:af:c7`, apagada; se quitará antes del Sprint 3) |
+| Tarjetas | `eth0` → `munio-wan` (`08:00:27:b9:94:24`, `192.168.100.50/24`) · la segunda tarjeta (`eth1`, en `munio-confianza`) se quitó el 02/12/2026: ver `docs/pruebas/sprint-3/zonas-dhcp.md`, apartado 5 |
 | Instantáneas | S0-importada → S0-importada SSH enabled → S0-kali-lista |
 
 **alpine-confianza**
