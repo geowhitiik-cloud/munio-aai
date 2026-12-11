@@ -23,3 +23,6 @@ config-*.xml
 *.key
 *.pem
 *.p12
+
+# Registros locales de los servicios
+srv/logs/

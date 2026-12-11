@@ -8,6 +8,8 @@ Sprint del 07/12 al 18/12/2026, según el cronograma del centro. Las pruebas mar
 | Conectividad C1–C3 (adelantada) | 27/11/2026 | C1 munio-srv → OPNsense 4/4; C2 SSH del PC a munio-srv; C3 confianza no llega (la zona aún no estaba configurada; se repite como P14) | [`validacion-conectividad.md`](validacion-conectividad.md) | `conect-01` a `conect-03` |
 | Zonas, DHCP y reservas, Z1–Z10 (adelantada) | 30/11 y 02/12/2026 | Las 4 zonas nuevas activas con su `.1/24`; DHCP `.100–.199`; reservas de las Alpine; cámaras sin DNS y con NTP en `10.10.40.1`; denegación por defecto registrada | [`zonas-dhcp.md`](zonas-dhcp.md) | `zonas-01` a `zonas-04`, `dhcp-01` a `dhcp-07` |
 | Kali en la WAN, K1–K2 (adelantada) | 02/12/2026 | Reserva `192.168.100.50` para su MAC y una sola tarjeta (`eth0`) | [`zonas-dhcp.md`](zonas-dhcp.md), apartado 5 | `kali-01`, `kali-02` |
+| Nginx local | 11/12/2026 | Configuración válida; HTTP 301 a HTTPS; HTTPS 200; cabeceras de seguridad presentes y página provisional servida | [servicios.md](servicios.md), apartado 1 | `nginx-01-validacion.png`, `nginx-02-redireccion-http.png`, `nginx-03-https-cabeceras.png`, `nginx-04-panel-provisional.png` |
+| Colector syslog local | 11/12/2026 | Recepción TCP 514 comprobada; escritura en fichero; rotación probada y recepción posterior correcta | [servicios.md](servicios.md), apartado 2 | `syslog-01-recepcion-tcp.png`, `syslog-02-rotacion.png`, `syslog-03-recepcion-tras-rotacion.png` |
 
 ## Evidencias
 
