@@ -1,0 +1,22 @@
+﻿services:
+  nginx:
+    image: nginx:alpine
+    container_name: munio-nginx
+    restart: unless-stopped
+    ports:
+      - "${MUNIO_BIND_IP:-127.0.0.1}:80:80"
+      - "${MUNIO_BIND_IP:-127.0.0.1}:443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/index.html:/usr/share/nginx/html/index.html:ro
+      - "${TLS_DIR:-./tls}:/etc/munio/tls:ro"
+
+  colector:
+    build:
+      context: ./colector
+    container_name: munio-colector
+    restart: unless-stopped
+    ports:
+      - "${MUNIO_BIND_IP:-127.0.0.1}:514:514/tcp"
+    volumes:
+      - "${LOG_DIR:-./logs}:/var/log/munio"
